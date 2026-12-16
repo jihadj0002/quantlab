@@ -1,0 +1,51 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+
+# --- Secrets / environment ---
+.env
+*.env
+!.env.example
+
+# --- Django ---
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/**
+!/media/**/
+!/media/**/.gitkeep
+
+# --- Local runtime data (keep the folder tree, ignore its contents) ---
+/local_data/**
+!/local_data/**/
+!/local_data/**/.gitkeep
+*.parquet
+*.npy
+*.npz
+
+# --- Testing / tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Logs ---
+*.log

@@ -1,0 +1,16 @@
+# Deferred / optional dependencies. NOT installed for v0.1.0.
+# Introduced only in later phases (see IMPLEMENTATION_PLAN.md §13.2 and §18).
+
+# Background jobs
+# celery
+# redis
+
+# Advanced modelling / ML
+# torch
+# xgboost
+# lightgbm
+# pymc
+# optuna
+
+# Strategy research
+# vectorbt

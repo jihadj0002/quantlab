@@ -1,0 +1,7 @@
+# QuantLab runtime dependencies.
+# Day 1 keeps this minimal. Computational libraries are added by phase
+# (see IMPLEMENTATION_PLAN.md §13.2): numpy/pandas/scipy/statsmodels/arch,
+# plotly/kaleido, requests/httpx, scikit-learn, djangorestframework.
+
+Django==6.1.4
+django-environ==0.14.0
