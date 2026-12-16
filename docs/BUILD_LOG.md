@@ -34,3 +34,38 @@ See `docs/PROGRESS.md` for the generated status board.
 - Python runtime is 3.14 (system); Django pinned to latest stable (6.1.4) which supports it.
 - No Django project or web page yet — the deliverable for Day 1 is terminal-verifiable by design.
 - Day 2 creates the Django project, settings split, and `/` + `/health/`.
+
+---
+
+## Day 2 — Django project, Sqlite, health check
+
+- **Date:** 2026-12-16
+- **Phase:** Foundation
+- **Goal:** a running local application with verified database connectivity.
+
+### Built
+
+- `manage.py` and the `config` package with split settings: `base.py`, `development.py`,
+  `local.py` (env-driven via django-environ; `.env` optional, sane defaults).
+- `config/urls.py`, `config/wsgi.py`, `config/asgi.py`.
+- `apps/core` (AppConfig + views): landing page and JSON health endpoint.
+- Sqlite database configured through `QUANTLAB_DB_PATH` (default `db.sqlite3`).
+- Base document shell (`templates/base/base.html`), landing page
+  (`templates/dashboard/landing.html`), and a minimal `static/css/app.css`.
+- Tests: health success, health failure path (DB check monkeypatched), landing render.
+
+### Verified
+
+- `python manage.py check` — no issues.
+- `make migrate` — all built-in migrations applied; `db.sqlite3` created.
+- `make test` — 3 passed.
+- `make lint` — ruff check + format clean.
+- Live server: `GET /health/` → `200 {"status":"ok","app":"quantlab","database":"ok"}`;
+  `GET /` renders the QuantLab landing page.
+
+### Known gaps / notes
+
+- Auth uses Django's default `User` for now. Day 4 introduces the custom user model; the local
+  database is reset at that point (no user data exists yet), which is safe pre-Day 6.
+- Settings resolve the database path relative to `BASE_DIR` when a relative path is given.
+

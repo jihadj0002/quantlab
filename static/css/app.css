@@ -1,0 +1,66 @@
+/* QuantLab — base styles (design system expanded on Day 3). */
+:root {
+  --color-bg: #0f1115;
+  --color-surface: #171a21;
+  --color-text: #e6e8eb;
+  --color-muted: #9aa3ad;
+  --color-accent: #4f8cff;
+  --color-border: #262b33;
+  --radius: 8px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+.landing {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+}
+
+.landing h1 {
+  font-size: 3rem;
+  margin: 0 0 0.5rem;
+}
+
+.tagline {
+  font-size: 1.15rem;
+  color: var(--color-muted);
+}
+
+.button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--color-accent);
+}

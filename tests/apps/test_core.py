@@ -1,0 +1,31 @@
+"""Tests for the core app: landing page and health check."""
+
+import pytest
+from django.urls import reverse
+
+from apps.core import views
+
+
+@pytest.mark.django_db
+def test_health_ok(client):
+    response = client.get(reverse("health"))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["database"] == "ok"
+    assert body["app"] == "quantlab"
+
+
+def test_health_failure(client, monkeypatch):
+    monkeypatch.setattr(views, "_database_ok", lambda: False)
+    response = client.get(reverse("health"))
+    assert response.status_code == 503
+    body = response.json()
+    assert body["status"] == "error"
+    assert body["database"] == "error"
+
+
+def test_landing_renders(client):
+    response = client.get(reverse("landing"))
+    assert response.status_code == 200
+    assert b"QuantLab" in response.content

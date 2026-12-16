@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}
+
+{% block title %}QuantLab — Quantitative Research Platform{% endblock %}
+
+{% block content %}
+<main class="landing">
+  <h1>QuantLab</h1>
+  <p class="tagline">
+    Modular quantitative research, mathematical computing and financial intelligence.
+  </p>
+  <p>Build reproducible experiments over reusable mathematical engines.</p>
+  <nav class="landing-nav">
+    <a class="button" href="{% url 'health' %}">System health</a>
+  </nav>
+</main>
+{% endblock %}

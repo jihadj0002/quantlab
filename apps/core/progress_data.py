@@ -12,7 +12,7 @@ Status vocabulary: "done", "in_progress", "pending", "deferred".
 from __future__ import annotations
 
 RELEASE = "v0.1.0"
-CURRENT_DAY = 1
+CURRENT_DAY = 2
 
 PHASES: list[dict] = [
     {"name": "Foundation", "days": "1-4", "gate": "G1"},
@@ -36,7 +36,7 @@ DAYS: list[dict] = [
         "day": 2,
         "phase": "Foundation",
         "title": "Django project, Sqlite, health check",
-        "status": "pending",
+        "status": "done",
     },
     {
         "day": 3,

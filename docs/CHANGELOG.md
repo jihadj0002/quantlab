@@ -21,3 +21,11 @@ All notable changes to QuantLab are documented here. The format follows
   `local_data`, tests and scripts.
 - Architecture documentation set (SRS §23) and a single-source progress model
   (`apps/core/progress_data.py`) with a markdown renderer (`scripts/render_progress.py`).
+
+#### Day 2 — Django project, Sqlite, health check
+- Django project (`config`) with split env-driven settings (base/development/local), URLs,
+  WSGI and ASGI entry points.
+- `apps/core` with a landing page and a JSON health endpoint reporting app + database status.
+- Sqlite database configuration and initial migrations.
+- Base document shell, landing template, minimal base stylesheet.
+- Tests for health success, health failure path, and landing render.
