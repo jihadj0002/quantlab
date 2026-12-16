@@ -29,3 +29,11 @@ All notable changes to QuantLab are documented here. The format follows
 - Sqlite database configuration and initial migrations.
 - Base document shell, landing template, minimal base stylesheet.
 - Tests for health success, health failure path, and landing render.
+
+#### Day 3 — Design system, layout, navigation, progress page
+- Design tokens and expanded application stylesheet with responsive shell and accessible focus states.
+- Layout template (sidebar + topbar + content) and reusable component partials.
+- Data-driven navigation (SRS §18) with placeholder pages for every destination ("Planned for Day N").
+- In-app build progress page reading the single-source progress model.
+- Custom 404 and 500 error views and templates.
+- Route smoke tests for every navigation entry, progress page, and error handlers.

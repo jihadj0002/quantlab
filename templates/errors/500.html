@@ -1,0 +1,11 @@
+{% extends "base/base.html" %}
+
+{% block title %}Server error — QuantLab{% endblock %}
+
+{% block content %}
+<main class="error-page">
+  <h1 class="error-code">500</h1>
+  <p class="error-message">Something went wrong on our side. Please try again.</p>
+  <a class="button" href="{% url 'landing' %}">Back to overview</a>
+</main>
+{% endblock %}

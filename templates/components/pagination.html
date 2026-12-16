@@ -1,0 +1,5 @@
+<nav class="pagination" aria-label="Pagination">
+  {% if previous_url %}<a class="pagination-link" href="{{ previous_url }}">Previous</a>{% endif %}
+  <span class="pagination-status">{{ current|default:1 }} / {{ total|default:1 }}</span>
+  {% if next_url %}<a class="pagination-link" href="{{ next_url }}">Next</a>{% endif %}
+</nav>

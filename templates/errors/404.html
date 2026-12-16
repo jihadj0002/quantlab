@@ -1,0 +1,11 @@
+{% extends "base/base.html" %}
+
+{% block title %}Not found — QuantLab{% endblock %}
+
+{% block content %}
+<main class="error-page">
+  <h1 class="error-code">404</h1>
+  <p class="error-message">That page does not exist.</p>
+  <a class="button" href="{% url 'landing' %}">Back to overview</a>
+</main>
+{% endblock %}

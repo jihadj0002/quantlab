@@ -69,3 +69,40 @@ See `docs/PROGRESS.md` for the generated status board.
   database is reset at that point (no user data exists yet), which is safe pre-Day 6.
 - Settings resolve the database path relative to `BASE_DIR` when a relative path is given.
 
+---
+
+## Day 3 — Design system, layout, navigation, progress page
+
+- **Date:** 2026-12-16
+- **Phase:** Foundation
+- **Goal:** a coherent application shell with no dead navigation and a visible build-progress surface.
+
+### Built
+
+- Design tokens and expanded `static/css/app.css`: color/status/spacing tokens, app shell,
+  sidebar, topbar, cards, metric cards, tables, badges, buttons, alerts, empty states, forms,
+  filter bar, pagination, tabs, modal, chart container, provenance panel, checklist, error pages,
+  focus-visible states and responsive behavior.
+- Base layout (`templates/base/layout.html`) with sidebar + topbar + content region.
+- Reusable component partials: sidebar, topbar, page_header, card, metric_card, table, pagination,
+  form_field, filter_bar, alert, empty_state, badge, tabs, modal, chart_container,
+  provenance_panel.
+- Navigation model (`apps/core/navigation.py`, SRS §18) and context processor; sidebar rendered
+  from data, with 24 destinations and active-route highlighting.
+- Placeholder pages for every not-yet-built destination with a "Planned for Day N" note.
+- Progress page (`/progress/`) reading `apps/core/progress_data.py`: summary metrics, phases, days,
+  gates and the 17-item acceptance checklist.
+- Error views + templates for 404 and 500.
+
+### Verified
+
+- `make check` — lint clean, 32 tests passed (route smoke test for every nav entry, sidebar coverage,
+  progress page, placeholder day, custom 404 and 500).
+- Live server: `/`, `/progress/`, `/datasets/`, `/lab/mathematics/`, `/finance/assets/`, `/reports/`,
+  `/settings/` all return 200; 24 nav links render; progress page shows status badges.
+
+### Known gaps / notes
+
+- All non-foundation modules are placeholders until their scheduled days.
+- Sidebar items become real routes as their apps are built; URL names stay stable.
+

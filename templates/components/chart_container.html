@@ -1,0 +1,5 @@
+<div class="chart-container">
+  <div class="chart-title">{{ title|default:"Chart" }}</div>
+  <div class="chart-canvas" id="{{ chart_id|default:'chart' }}"></div>
+  {% if empty %}<div class="chart-empty">{{ empty }}</div>{% endif %}
+</div>

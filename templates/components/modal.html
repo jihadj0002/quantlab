@@ -1,0 +1,8 @@
+{# Hidden-by-default modal; toggle with JS by removing the `hidden` attribute. #}
+<div class="modal" id="{{ id|default:'modal' }}" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="{{ title|default:'Dialog' }}">
+    <header class="modal-header"><h2 class="modal-title">{{ title }}</h2></header>
+    <div class="modal-body">{{ content|safe }}</div>
+    <footer class="modal-footer">{{ footer|safe }}</footer>
+  </div>
+</div>

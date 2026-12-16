@@ -1,0 +1,5 @@
+<div class="empty-state">
+  <div class="empty-state-title">{{ title|default:"Nothing here yet" }}</div>
+  {% if message %}<p class="empty-state-message">{{ message }}</p>{% endif %}
+  {% if planned_day %}<p class="empty-state-message">Planned for Day {{ planned_day }}.</p>{% endif %}
+</div>

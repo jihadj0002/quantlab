@@ -1,0 +1,9 @@
+<dl class="provenance">
+  {% if dataset %}<div><dt>Dataset</dt><dd>{{ dataset }}</dd></div>{% endif %}
+  {% if dataset_version %}<div><dt>Version</dt><dd>{{ dataset_version }}</dd></div>{% endif %}
+  {% if engine %}<div><dt>Engine</dt><dd>{{ engine }}</dd></div>{% endif %}
+  {% if engine_version %}<div><dt>Engine version</dt><dd>{{ engine_version }}</dd></div>{% endif %}
+  {% if checksum %}<div><dt>Checksum</dt><dd><code>{{ checksum }}</code></dd></div>{% endif %}
+  {% if hash %}<div><dt>Reproducibility hash</dt><dd><code>{{ hash }}</code></dd></div>{% endif %}
+  {% if executed_at %}<div><dt>Executed</dt><dd>{{ executed_at }}</dd></div>{% endif %}
+</dl>

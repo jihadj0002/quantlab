@@ -1,0 +1,82 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Build Progress — QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Build Progress" subtitle="Live status of the 30-day v0.1.0 build." %}
+
+<div class="metric-grid">
+  {% include "components/metric_card.html" with label="Current day" value=summary.current_day hint="of 30" %}
+  {% include "components/metric_card.html" with label="Days complete" value=summary.days_done hint="of 30" %}
+  {% include "components/metric_card.html" with label="Gates passed" value=summary.gates_passed hint="of 8" %}
+  {% include "components/metric_card.html" with label="MVP acceptance" value=summary.acceptance_done hint="of 17" %}
+</div>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Phases</h2></header>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>Phase</th><th>Days</th><th>Gate</th></tr></thead>
+      <tbody>
+        {% for p in phases %}
+        <tr><td>{{ p.name }}</td><td>{{ p.days }}</td><td>{{ p.gate }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Days</h2></header>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>Day</th><th>Phase</th><th>Task</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for d in days %}
+        <tr>
+          <td>{{ d.day }}</td>
+          <td>{{ d.phase }}</td>
+          <td>{{ d.title }}</td>
+          <td><span class="badge badge-{{ d.status }}">{{ d.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Gates</h2></header>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>Gate</th><th>Day</th><th>Theme</th><th>Demonstrable result</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for g in gates %}
+        <tr>
+          <td>{{ g.gate }}</td>
+          <td>{{ g.day }}</td>
+          <td>{{ g.theme }}</td>
+          <td>{{ g.result }}</td>
+          <td><span class="badge badge-{{ g.status }}">{{ g.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">MVP acceptance criteria</h2></header>
+  <div class="card-body">
+    <ul class="checklist">
+      {% for a in acceptance %}
+      <li class="checklist-item checklist-{{ a.status }}">
+        <span class="checklist-box" aria-hidden="true">{% if a.status == "done" %}✓{% else %}·{% endif %}</span>
+        <span>{{ a.item }}</span>
+        <span class="badge badge-{{ a.status }}">{{ a.status }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

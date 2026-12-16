@@ -1,0 +1,12 @@
+{% extends "base/layout.html" %}
+
+{% block title %}{{ title }} — QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title=title subtitle="This module is scheduled and will appear here." %}
+<section class="card">
+  <div class="card-body">
+    {% include "components/empty_state.html" with title="Coming soon" planned_day=planned_day %}
+  </div>
+</section>
+{% endblock %}

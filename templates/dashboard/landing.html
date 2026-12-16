@@ -1,16 +1,30 @@
-{% extends "base/base.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}QuantLab — Quantitative Research Platform{% endblock %}
+{% block title %}Overview — QuantLab{% endblock %}
 
-{% block content %}
-<main class="landing">
-  <h1>QuantLab</h1>
-  <p class="tagline">
-    Modular quantitative research, mathematical computing and financial intelligence.
-  </p>
-  <p>Build reproducible experiments over reusable mathematical engines.</p>
-  <nav class="landing-nav">
-    <a class="button" href="{% url 'health' %}">System health</a>
-  </nav>
-</main>
+{% block app_content %}
+{% include "components/page_header.html" with title="Overview" subtitle="QuantLab is a local-first quantitative research and mathematical computing platform." %}
+
+<div class="metric-grid">
+  {% include "components/metric_card.html" with label="Current day" value=summary.current_day hint="of 30" %}
+  {% include "components/metric_card.html" with label="Days complete" value=summary.days_done hint="phases progressing" %}
+  {% include "components/metric_card.html" with label="Gates passed" value=summary.gates_passed hint="of 8" %}
+  {% include "components/metric_card.html" with label="MVP acceptance" value=summary.acceptance_done hint="of 17" %}
+</div>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Getting started</h2></header>
+  <div class="card-body">
+    <p>
+      This application shell is the foundation for the Mathematical Laboratory, Datasets,
+      Experiments and Financial Intelligence modules. Reusable engines power every domain.
+    </p>
+    <ul class="link-list">
+      <li><a href="{% url 'progress' %}">View build progress</a></li>
+      <li><a href="{% url 'engines' %}">Engine catalog (planned Day 9)</a></li>
+      <li><a href="{% url 'datasets' %}">Datasets (planned Day 6)</a></li>
+      <li><a href="{% url 'health' %}">System health</a></li>
+    </ul>
+  </div>
+</section>
 {% endblock %}

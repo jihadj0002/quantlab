@@ -1,0 +1,21 @@
+<aside class="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-brand">
+    <a href="{% url 'landing' %}" class="brand-mark">QUANTLAB</a>
+    <span class="sidebar-tag">Local</span>
+  </div>
+  <nav class="sidebar-nav">
+    {% for group in nav_groups %}
+      {% if group.label %}<div class="nav-group-label">{{ group.label }}</div>{% endif %}
+      <ul class="nav-group">
+        {% for item in group.items %}
+          {% url item.url_name as item_url %}
+          <li>
+            <a class="nav-link{% if request.path == item_url %} active{% endif %}"
+               href="{{ item_url }}"
+               {% if request.path == item_url %}aria-current="page"{% endif %}>{{ item.label }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </nav>
+</aside>
