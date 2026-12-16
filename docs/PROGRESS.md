@@ -3,10 +3,10 @@
 _Generated from `apps/core/progress_data.py` on 2026-12-16._
 
 - Target release: **v0.1.0**
-- Current day: **3 / 30**
-- Days complete: **3 / 30**
-- Gates passed: **0 / 8**
-- MVP acceptance: **0 / 17**
+- Current day: **4 / 30**
+- Days complete: **4 / 30**
+- Gates passed: **1 / 8**
+- MVP acceptance: **2 / 17**
 
 ## Phases
 
@@ -28,7 +28,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-16._
 | 1 | Foundation | Repository, documentation, environment | [x] done |
 | 2 | Foundation | Django project, Sqlite, health check | [x] done |
 | 3 | Foundation | Design system, layout, navigation, progress page | [x] done |
-| 4 | Foundation | Accounts and authentication | [ ] pending |
+| 4 | Foundation | Accounts and authentication | [x] done |
 | 5 | Platform data layer | Workspace, audit, admin, settings | [ ] pending |
 | 6 | Platform data layer | Dataset models and registry UI | [ ] pending |
 | 7 | Platform data layer | CSV, Excel, JSON import with validation | [ ] pending |
@@ -60,7 +60,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-16._
 
 | Gate | Day | Theme | Demonstrable result | Status |
 |---|---|---|---|---|
-| G1 | 4 | Foundation | Register, log in, authenticated dashboard | [ ] pending |
+| G1 | 4 | Foundation | Register, log in, authenticated dashboard | [x] done |
 | G2 | 8 | Datasets | Upload, validate, preview, version | [ ] pending |
 | G3 | 15 | Engines | All core engines usable in the labs | [ ] pending |
 | G4 | 18 | Experiments | Reproducible runs, history, comparison | [ ] pending |
@@ -71,8 +71,8 @@ _Generated from `apps/core/progress_data.py` on 2026-12-16._
 
 ## MVP acceptance criteria
 
-1. [ ] Application starts locally using Django
-2. [ ] User can log in to the application
+1. [x] Application starts locally using Django
+2. [x] User can log in to the application
 3. [ ] User can create and manage datasets
 4. [ ] User can upload CSV and Excel files
 5. [ ] User can preview imported data

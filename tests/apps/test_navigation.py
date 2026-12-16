@@ -10,36 +10,41 @@ from apps.core import navigation, views
 ALL_NAV_NAMES = [item["url_name"] for item in navigation.all_items()]
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize("url_name", ALL_NAV_NAMES)
-def test_every_navigation_route_resolves_and_renders(client, url_name):
-    response = client.get(reverse(url_name))
+def test_every_navigation_route_resolves_and_renders(auth_client, url_name):
+    response = auth_client.get(reverse(url_name))
     assert response.status_code == 200
     assert b"QuantLab" in response.content
 
 
-def test_progress_page_shows_summary(client):
-    response = client.get(reverse("progress"))
+@pytest.mark.django_db
+def test_progress_page_shows_summary(auth_client):
+    response = auth_client.get(reverse("progress"))
     assert response.status_code == 200
     assert b"Build Progress" in response.content
     assert b"MVP acceptance criteria" in response.content
 
 
-def test_sidebar_lists_every_navigation_destination(client):
-    response = client.get(reverse("landing"))
+@pytest.mark.django_db
+def test_sidebar_lists_every_navigation_destination(auth_client):
+    response = auth_client.get(reverse("landing"))
     html = response.content.decode()
     for item in navigation.all_items():
         assert reverse(item["url_name"]) in html
 
 
-def test_placeholder_shows_planned_day(client):
-    response = client.get(reverse("datasets"))
+@pytest.mark.django_db
+def test_placeholder_shows_planned_day(auth_client):
+    response = auth_client.get(reverse("datasets"))
     assert response.status_code == 200
     assert b"Planned for Day 6" in response.content
 
 
+@pytest.mark.django_db
 @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
-def test_custom_404_page(client):
-    response = client.get("/this-page-does-not-exist/")
+def test_custom_404_page(auth_client):
+    response = auth_client.get("/this-page-does-not-exist/")
     assert response.status_code == 404
     assert b"404" in response.content
     assert b"QuantLab" in response.content

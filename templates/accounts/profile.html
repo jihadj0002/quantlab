@@ -1,0 +1,45 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Profile · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Profile" subtitle="Manage your account details and security settings." %}
+
+<div class="two-col">
+  <section class="card card-pad">
+    <h2 class="card-title">Account details</h2>
+    <form method="post" action="{% url 'accounts:profile' %}" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "components/field.html" with field=field %}
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">Save changes</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="stack">
+    <section class="card card-pad">
+      <h2 class="card-title">Account</h2>
+      <dl class="detail-list">
+        <div><dt>Username</dt><dd>{{ request.user.username }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ request.user.date_joined|date:"Y-m-d" }}</dd></div>
+        <div><dt>Workspaces</dt><dd>{{ request.user.owned_workspaces.count }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card card-pad">
+      <h2 class="card-title">Security</h2>
+      <p class="muted">Keep your account secure by rotating your password regularly.</p>
+      <div class="form-actions">
+        <a class="button button-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="button button-danger">Sign out</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

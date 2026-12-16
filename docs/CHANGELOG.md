@@ -37,3 +37,11 @@ All notable changes to QuantLab are documented here. The format follows
 - In-app build progress page reading the single-source progress model.
 - Custom 404 and 500 error views and templates.
 - Route smoke tests for every navigation entry, progress page, and error handlers.
+
+#### Day 4 — Accounts and authentication
+- Custom user model (`accounts.User`) with admin registration; local DB reset and migrations.
+- Registration with validation, automatic login, and default-workspace provisioning.
+- Login, POST-only logout, password change, and profile management.
+- Login-required middleware protecting application routes behind a public allowlist.
+- Public landing page and authenticated app shell with user menu and sign-out.
+- Auth templates, bound form-field/messages partials, and auth/public CSS.

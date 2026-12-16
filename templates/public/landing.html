@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+
+{% block title %}QuantLab — Quantitative research, locally{% endblock %}
+{% block body_class %}public{% endblock %}
+
+{% block content %}
+<main class="public-shell">
+  <header class="public-nav">
+    <a class="auth-brand" href="{% url 'landing' %}">
+      <span class="brand-mark">Q</span>
+      <span class="brand-name">QuantLab</span>
+    </a>
+    <nav class="public-nav-actions">
+      <a class="button button-ghost" href="{% url 'accounts:login' %}">Sign in</a>
+      <a class="button button-primary" href="{% url 'accounts:register' %}">Create account</a>
+    </nav>
+  </header>
+
+  <section class="public-hero">
+    <p class="public-eyebrow">Local-first quantitative platform</p>
+    <h1 class="public-title">Research, compute, and analyze —<br>all on your machine.</h1>
+    <p class="public-subtitle">
+      QuantLab brings a mathematical laboratory, financial intelligence, datasets, and
+      reproducible experiments into one local-first workspace. No cloud required.
+    </p>
+    <div class="public-actions">
+      <a class="button button-primary" href="{% url 'accounts:register' %}">Get started free</a>
+      <a class="button button-secondary" href="{% url 'accounts:login' %}">Sign in</a>
+    </div>
+    <p class="public-meta">Release {{ release.version }} · {{ release.status }}</p>
+  </section>
+
+  <section class="public-features">
+    <article class="feature-card">
+      <h2>Mathematical Laboratory</h2>
+      <p>Linear algebra, calculus, statistics, numerical methods and optimization with step-by-step outputs.</p>
+    </article>
+    <article class="feature-card">
+      <h2>Financial Intelligence</h2>
+      <p>Asset analytics, indicators, risk metrics, backtesting and portfolio construction from local data.</p>
+    </article>
+    <article class="feature-card">
+      <h2>Reproducible Research</h2>
+      <p>Versioned datasets, saved experiments and auditable results that stay on your machine.</p>
+    </article>
+  </section>
+</main>
+{% endblock %}

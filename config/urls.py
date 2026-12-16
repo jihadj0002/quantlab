@@ -1,12 +1,13 @@
 """Root URL configuration for QuantLab."""
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from apps.core import navigation, views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("accounts/", include("apps.accounts.urls")),
     path("", views.landing, name="landing"),
     path("health/", views.health, name="health"),
     path("progress/", views.progress, name="progress"),

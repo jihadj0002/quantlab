@@ -16,6 +16,9 @@ src = ["apps", "config", "engines", "domains", "integrations", "scripts", "tests
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "DJ"]
 
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*.py" = ["E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config", "engines", "domains", "integrations"]
 

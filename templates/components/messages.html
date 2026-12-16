@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+    {% include "components/alert.html" with tone=message.tags|default:'info' message=message %}
+  {% endfor %}
+</div>
+{% endif %}

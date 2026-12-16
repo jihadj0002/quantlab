@@ -29,3 +29,11 @@ def test_landing_renders(client):
     response = client.get(reverse("landing"))
     assert response.status_code == 200
     assert b"QuantLab" in response.content
+
+
+@pytest.mark.django_db
+def test_landing_shows_overview_when_authenticated(auth_client):
+    response = auth_client.get(reverse("landing"))
+    assert response.status_code == 200
+    assert b"Overview" in response.content
+    assert b"Days complete" in response.content

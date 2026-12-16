@@ -1,0 +1,27 @@
+{% extends "base/auth_base.html" %}
+
+{% block title %}Sign in · QuantLab{% endblock %}
+
+{% block auth_content %}
+<div class="auth-header">
+  <h1 class="auth-title">Sign in</h1>
+  <p class="auth-subtitle">Access your quantitative research workspace.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert-error" role="alert">
+  {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:login' %}" class="auth-form" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+    {% include "components/field.html" with field=field %}
+  {% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="button button-primary button-block">Sign in</button>
+</form>
+
+<p class="auth-alt">New to QuantLab? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

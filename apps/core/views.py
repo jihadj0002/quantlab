@@ -26,6 +26,8 @@ def _database_ok() -> bool:
 
 
 def landing(request: HttpRequest):
+    if not request.user.is_authenticated:
+        return render(request, "public/landing.html", {"release": progress_data.RELEASE})
     return render(
         request,
         "dashboard/landing.html",

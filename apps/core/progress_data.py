@@ -12,7 +12,7 @@ Status vocabulary: "done", "in_progress", "pending", "deferred".
 from __future__ import annotations
 
 RELEASE = "v0.1.0"
-CURRENT_DAY = 3
+CURRENT_DAY = 4
 
 PHASES: list[dict] = [
     {"name": "Foundation", "days": "1-4", "gate": "G1"},
@@ -44,7 +44,7 @@ DAYS: list[dict] = [
         "title": "Design system, layout, navigation, progress page",
         "status": "done",
     },
-    {"day": 4, "phase": "Foundation", "title": "Accounts and authentication", "status": "pending"},
+    {"day": 4, "phase": "Foundation", "title": "Accounts and authentication", "status": "done"},
     {
         "day": 5,
         "phase": "Platform data layer",
@@ -199,7 +199,7 @@ GATES: list[dict] = [
         "day": 4,
         "theme": "Foundation",
         "result": "Register, log in, authenticated dashboard",
-        "status": "pending",
+        "status": "done",
     },
     {
         "gate": "G2",
@@ -253,8 +253,8 @@ GATES: list[dict] = [
 ]
 
 ACCEPTANCE: list[dict] = [
-    {"item": "Application starts locally using Django", "status": "pending"},
-    {"item": "User can log in to the application", "status": "pending"},
+    {"item": "Application starts locally using Django", "status": "done"},
+    {"item": "User can log in to the application", "status": "done"},
     {"item": "User can create and manage datasets", "status": "pending"},
     {"item": "User can upload CSV and Excel files", "status": "pending"},
     {"item": "User can preview imported data", "status": "pending"},

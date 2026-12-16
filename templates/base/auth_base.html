@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}
+
+{% block body_class %}auth{% endblock %}
+
+{% block content %}
+<main class="auth-shell">
+  <div class="auth-panel">
+    <a class="auth-brand" href="{% url 'landing' %}">
+      <span class="brand-mark">Q</span>
+      <span class="brand-name">QuantLab</span>
+    </a>
+    {% include "components/messages.html" %}
+    {% block auth_content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
