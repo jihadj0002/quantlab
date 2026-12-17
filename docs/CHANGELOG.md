@@ -45,3 +45,12 @@ All notable changes to QuantLab are documented here. The format follows
 - Login-required middleware protecting application routes behind a public allowlist.
 - Public landing page and authenticated app shell with user menu and sign-out.
 - Auth templates, bound form-field/messages partials, and auth/public CSS.
+
+#### Day 5 — Workspace, audit, admin, settings
+- Workspace membership model with roles, constraints and owner backfill migration.
+- Workspace services, active-workspace session middleware/context and topbar switcher.
+- Workspace list, create, edit and owner-only delete UI with permission guards.
+- AuditLog model, recorder service, view decorator, auth signals and admin.
+- Audit log table with workspace/action filters and pagination.
+- Settings page service and shell; admin registrations; custom 403 page.
+- Navigation entries for Workspaces and Audit Log.

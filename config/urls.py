@@ -8,15 +8,24 @@ from apps.core import navigation, views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
+    path("workspaces/", include("apps.workspace.urls")),
+    path("audit/", include("apps.audit.urls")),
     path("", views.landing, name="landing"),
     path("health/", views.health, name="health"),
     path("progress/", views.progress, name="progress"),
+    path("settings/", views.settings_page, name="settings"),
 ]
 
 # Placeholder routes for every navigation destination not yet implemented.
 # Each becomes a real app route on its scheduled day; until then it renders a
 # consistent "planned for Day N" page so navigation never has a dead link.
-_REAL_ROUTES = {"landing", "progress"}
+_REAL_ROUTES = {
+    "landing",
+    "progress",
+    "workspace_list",
+    "audit_log",
+    "settings",
+}
 for _group in navigation.NAV_GROUPS:
     for _item in _group["items"]:
         if _item["url_name"] in _REAL_ROUTES:
@@ -30,5 +39,6 @@ for _group in navigation.NAV_GROUPS:
             )
         )
 
+handler403 = "apps.core.views.error_403"
 handler404 = "apps.core.views.error_404"
 handler500 = "apps.core.views.error_500"

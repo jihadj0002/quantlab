@@ -1,0 +1,66 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Workspaces · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Workspaces" subtitle="Create, switch and manage the workspaces that scope your datasets, experiments and reports." %}
+
+<div class="toolbar">
+  <span class="muted">{{ total }} workspace{{ total|pluralize }}</span>
+  <a class="button button-primary" href="{% url 'workspace_create' %}">New workspace</a>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Workspace</th>
+          <th>Role</th>
+          <th>Members</th>
+          <th>Status</th>
+          <th class="table-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>
+              <strong>{{ row.workspace.name }}</strong>
+              {% if row.workspace.description %}<div class="muted small">{{ row.workspace.description }}</div>{% endif %}
+            </td>
+            <td>{% include "components/badge.html" with label=row.role tone=row.tone %}</td>
+            <td>{{ row.member_count }}</td>
+            <td>
+              {% if row.workspace.pk == active_workspace.pk %}
+                {% include "components/badge.html" with label="Active" tone="ok" %}
+              {% else %}
+                <form method="post" action="{% url 'workspace_switch' %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="workspace_id" value="{{ row.workspace.pk }}">
+                  <input type="hidden" name="next" value="{% url 'workspace_list' %}">
+                  <button type="submit" class="button button-secondary button-sm">Switch</button>
+                </form>
+              {% endif %}
+            </td>
+            <td class="table-actions">
+              {% if row.can_manage %}
+                <a class="button button-secondary button-sm" href="{% url 'workspace_edit' row.workspace.pk %}">Edit</a>
+              {% endif %}
+              {% if row.is_owner %}
+                <a class="button button-danger button-sm" href="{% url 'workspace_delete' row.workspace.pk %}">Delete</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">
+              {% include "components/empty_state.html" with title="No workspaces yet" message="Create your first workspace to get started." %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

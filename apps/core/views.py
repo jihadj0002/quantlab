@@ -8,7 +8,7 @@ from django.db import connection
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import render
 
-from apps.core import progress_data
+from apps.core import progress_data, settings_service
 
 logger = logging.getLogger(__name__)
 
@@ -60,12 +60,24 @@ def progress(request: HttpRequest):
     )
 
 
+def settings_page(request: HttpRequest):
+    return render(
+        request,
+        "settings/index.html",
+        settings_service.build_settings_context(request),
+    )
+
+
 def placeholder(request: HttpRequest, title: str = "", planned_day: int | None = None):
     return render(
         request,
         "base/placeholder.html",
         {"title": title, "planned_day": planned_day},
     )
+
+
+def error_403(request: HttpRequest, exception: Exception | None = None):
+    return render(request, "errors/403.html", status=403)
 
 
 def error_404(request: HttpRequest, exception: Exception):

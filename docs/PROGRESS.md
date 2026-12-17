@@ -1,10 +1,10 @@
 # QuantLab — Build Progress
 
-_Generated from `apps/core/progress_data.py` on 2026-12-16._
+_Generated from `apps/core/progress_data.py` on 2026-12-17._
 
 - Target release: **v0.1.0**
-- Current day: **4 / 30**
-- Days complete: **4 / 30**
+- Current day: **5 / 30**
+- Days complete: **5 / 30**
 - Gates passed: **1 / 8**
 - MVP acceptance: **2 / 17**
 
@@ -29,7 +29,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-16._
 | 2 | Foundation | Django project, Sqlite, health check | [x] done |
 | 3 | Foundation | Design system, layout, navigation, progress page | [x] done |
 | 4 | Foundation | Accounts and authentication | [x] done |
-| 5 | Platform data layer | Workspace, audit, admin, settings | [ ] pending |
+| 5 | Platform data layer | Workspace, audit, admin, settings | [x] done |
 | 6 | Platform data layer | Dataset models and registry UI | [ ] pending |
 | 7 | Platform data layer | CSV, Excel, JSON import with validation | [ ] pending |
 | 8 | Platform data layer | Normalization, Parquet, preview, versioning, DatasetService | [ ] pending |

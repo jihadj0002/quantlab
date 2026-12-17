@@ -1,0 +1,66 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Settings · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Settings" subtitle="Account, active workspace and platform information." %}
+
+<div class="two-col">
+  <div class="stack">
+    <section class="card card-pad">
+      <h2 class="card-title">Account</h2>
+      <dl class="detail-list">
+        <div><dt>Username</dt><dd>{{ account.username }}</dd></div>
+        <div><dt>Display name</dt><dd>{{ account.display_name|default:"—" }}</dd></div>
+        <div><dt>Email</dt><dd>{{ account.email }}</dd></div>
+        <div><dt>Joined</dt><dd>{{ account.date_joined|date:"Y-m-d" }}</dd></div>
+      </dl>
+      <div class="form-actions">
+        <a class="button button-secondary" href="{% url 'accounts:profile' %}">Edit profile</a>
+        <a class="button button-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+      </div>
+    </section>
+
+    <section class="card card-pad">
+      <div class="card-head-row">
+        <h2 class="card-title">Active workspace</h2>
+        <a class="button button-secondary button-sm" href="{% url 'workspace_list' %}">Manage workspaces</a>
+      </div>
+      {% if workspace %}
+        <dl class="detail-list">
+          <div><dt>Name</dt><dd>{{ workspace.name }}</dd></div>
+          <div><dt>Role</dt><dd>{{ workspace_role }}</dd></div>
+          <div><dt>Description</dt><dd>{{ workspace.description|default:"—" }}</dd></div>
+        </dl>
+        {% if can_manage_workspace %}
+          <div class="form-actions">
+            <a class="button button-secondary button-sm" href="{% url 'workspace_edit' workspace.pk %}">Edit workspace</a>
+          </div>
+        {% endif %}
+      {% else %}
+        <p class="muted">No active workspace.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card card-pad">
+      <h2 class="card-title">Platform</h2>
+      <dl class="detail-list">
+        <div><dt>Release</dt><dd>{{ platform.release }}</dd></div>
+        <div><dt>Django</dt><dd>{{ platform.django_version }}</dd></div>
+        <div><dt>Python</dt><dd>{{ platform.python_version }}</dd></div>
+        <div><dt>Database</dt><dd>{{ platform.database }}</dd></div>
+        <div><dt>Timezone</dt><dd>{{ platform.timezone }}</dd></div>
+        <div><dt>Debug</dt><dd>{{ platform.debug }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card card-pad">
+      <h2 class="card-title">Preferences</h2>
+      <p class="muted">Theme, default workspace and display preferences arrive with later iterations.</p>
+      <span class="badge badge-pending">Planned</span>
+    </section>
+  </div>
+</div>
+{% endblock %}

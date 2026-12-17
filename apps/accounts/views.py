@@ -9,6 +9,7 @@ from django.http import HttpRequest
 from django.shortcuts import redirect, render
 
 from apps.accounts.forms import ProfileForm, RegistrationForm
+from apps.audit.services import record
 from apps.workspace.services import create_default_workspace
 
 
@@ -20,8 +21,18 @@ def register(request: HttpRequest):
         form = RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            create_default_workspace(user)
+            workspace = create_default_workspace(user)
             login(request, user)
+            record(
+                "auth.registered",
+                user=user,
+                workspace=workspace,
+                description=f"{user.username} registered",
+                object_type="user",
+                object_id=user.pk,
+                metadata={"workspace": workspace.name},
+                request=request,
+            )
             messages.success(request, "Welcome to QuantLab. Your workspace is ready.")
             return redirect("landing")
     else:

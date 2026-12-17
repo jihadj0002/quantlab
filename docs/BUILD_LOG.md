@@ -147,3 +147,42 @@ See `docs/PROGRESS.md` for the generated status board.
 - Password hashing uses Django defaults; sessions are database-backed.
 - Email uniqueness is enforced at form level, case-insensitively.
 
+## Day 5 — Workspace, audit, admin, settings
+
+### Built
+
+- `WorkspaceMembership` model with roles (owner/admin/member/viewer), unique membership
+  constraint, indexes, owner-provisioning helpers and a backfill data migration.
+- Workspace services: provisioning, create/update/delete, membership add/remove with permission
+  guards, role helpers, active-workspace session resolution and switching.
+- `ActiveWorkspaceMiddleware` plus `workspace_context` template processor; topbar workspace
+  switcher with safe `next` handling.
+- Workspace management UI: list with roles/member counts/active state, create/edit form,
+  owner-only delete confirmation with last-workspace guard.
+- Audit app: `AuditLog` model (workspace/user scoped, JSON metadata, IP, indexed timestamps),
+  `record()` recorder with JSON-safe metadata, `@audit_action` view decorator, and auth
+  login/logout signal receivers.
+- Audit log UI: workspace-scoped visible entries, workspace/action filters and pagination.
+- Settings page service and shell (account, active workspace, platform, planned preferences).
+- Admin registrations for Workspace, WorkspaceMembership, AuditLog; custom 403 page.
+- Navigation additions for Workspaces and Audit Log; `/settings/` now a real route.
+
+### Verified
+
+- `make check` — lint clean, **80 tests passed** (workspace provisioning, create/edit/delete,
+  isolation and permission guards, safe switching/redirects, membership services, audit
+  recorder/visibility/filters/pagination, decorator, login/logout auditing, admin access
+  control and settings page).
+- Live HTTP smoke: register → default workspace; create "Second Lab" → active; switch back
+  to first workspace; audit filtered by workspace shows only workspace-scoped entries;
+  settings page renders active workspace; non-staff `/admin/` redirects to admin login;
+  switching to a foreign workspace returns 403.
+- Migrations applied cleanly (`workspace.0002`, `workspace.0003`, `audit.0001`).
+
+### Known gaps / notes
+
+- Membership management UI (invite/remove member screens) is not built yet; services and admin
+  support it. Workspace scoping becomes visible in the dataset catalogue from Day 6.
+- Login/logout events are workspace-scoped once the first workspace exists; entries created
+  before any workspace is provisioned remain unscoped.
+

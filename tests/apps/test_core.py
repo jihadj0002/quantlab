@@ -37,3 +37,13 @@ def test_landing_shows_overview_when_authenticated(auth_client):
     assert response.status_code == 200
     assert b"Overview" in response.content
     assert b"Days complete" in response.content
+
+
+@pytest.mark.django_db
+def test_settings_page_shows_account_workspace_and_platform(auth_client, user):
+    response = auth_client.get(reverse("settings"))
+    assert response.status_code == 200
+    assert b"Active workspace" in response.content
+    assert b"Platform" in response.content
+    assert b"sqlite" in response.content
+    assert user.username.encode() in response.content

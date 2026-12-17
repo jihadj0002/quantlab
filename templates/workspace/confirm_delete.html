@@ -1,0 +1,26 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Delete workspace · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Delete workspace" subtitle=workspace.name %}
+
+<section class="card card-pad narrow-card">
+  {% if is_only_workspace %}
+    <div class="alert alert-warning" role="status">
+      This is your only workspace, so it cannot be deleted. Create another workspace first.
+    </div>
+    <a class="button button-secondary" href="{% url 'workspace_list' %}">Back to workspaces</a>
+  {% else %}
+    <div class="alert alert-danger" role="alert">
+      Deleting <strong>{{ workspace.name }}</strong> permanently removes the workspace and its
+      audit entries keep their history. This action cannot be undone.
+    </div>
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="button button-danger">Delete workspace</button>
+      <a class="button button-secondary" href="{% url 'workspace_list' %}">Cancel</a>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

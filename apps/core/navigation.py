@@ -146,6 +146,23 @@ NAV_GROUPS: list[dict] = [
         ],
     },
     {
+        "label": "Workspace",
+        "items": [
+            {
+                "label": "Workspaces",
+                "url_name": "workspace_list",
+                "path": "workspaces/",
+                "day": 5,
+            },
+            {
+                "label": "Audit Log",
+                "url_name": "audit_log",
+                "path": "audit/",
+                "day": 5,
+            },
+        ],
+    },
+    {
         "label": "Settings",
         "items": [
             {"label": "Settings", "url_name": "settings", "path": "settings/", "day": 5},

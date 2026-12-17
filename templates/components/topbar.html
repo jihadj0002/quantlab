@@ -1,8 +1,24 @@
 <header class="topbar">
-  <div class="topbar-title">QuantLab</div>
+  <div class="topbar-left">
+    <div class="topbar-title">QuantLab</div>
+    {% if active_workspace %}
+      <form method="post" action="{% url 'workspace_switch' %}" class="workspace-switcher">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="sr-only" for="workspace-switch">Active workspace</label>
+        <select name="workspace_id" id="workspace-switch" class="select-inline">
+          {% for ws in user_workspaces %}
+            <option value="{{ ws.pk }}"{% if ws.pk == active_workspace.pk %} selected{% endif %}>{{ ws.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="link-button">Switch</button>
+      </form>
+    {% endif %}
+  </div>
   <div class="topbar-actions">
+    <a class="topbar-link" href="{% url 'workspace_list' %}">Workspaces</a>
+    <a class="topbar-link" href="{% url 'audit_log' %}">Audit</a>
     <a class="topbar-link" href="{% url 'progress' %}">Build progress</a>
-    <a class="topbar-link" href="{% url 'health' %}">Health</a>
     {% if request.user.is_authenticated %}
       <a class="topbar-link" href="{% url 'accounts:profile' %}">{{ request.user.display_name|default:request.user.username }}</a>
       <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">

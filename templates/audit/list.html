@@ -1,0 +1,79 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Audit Log · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Audit Log" subtitle="Workspace-scoped record of actions and changes." %}
+
+<form method="get" action="{% url 'audit_log' %}" class="filter-bar">
+  <div class="form-field">
+    <label class="form-label" for="filter-workspace">Workspace</label>
+    <select name="workspace" id="filter-workspace" class="input">
+      <option value="">All workspaces</option>
+      {% for ws in workspaces %}
+        <option value="{{ ws.pk }}"{% if selected_workspace == ws.pk|stringformat:"s" %} selected{% endif %}>{{ ws.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-field">
+    <label class="form-label" for="filter-action">Action</label>
+    <select name="action" id="filter-action" class="input">
+      <option value="">All actions</option>
+      {% for action in actions %}
+        <option value="{{ action }}"{% if selected_action == action %} selected{% endif %}>{{ action }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="button button-primary">Filter</button>
+    <a class="button button-secondary" href="{% url 'audit_log' %}">Reset</a>
+  </div>
+</form>
+
+<section class="card">
+  <header class="card-header card-head-row">
+    <h2 class="card-title">Entries</h2>
+    <span class="muted small">{{ total_entries }} entr{{ total_entries|pluralize:"y,ies" }}</span>
+  </header>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>User</th>
+          <th>Workspace</th>
+          <th>Action</th>
+          <th>Description</th>
+          <th>Object</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td class="nowrap">{{ entry.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td>{{ entry.user.username|default:"system" }}</td>
+            <td>{{ entry.workspace.name|default:"—" }}</td>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.description }}</td>
+            <td>
+              {% if entry.object_type %}
+                {{ entry.object_type }}{% if entry.object_id %} #{{ entry.object_id }}{% endif %}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">
+              {% include "components/empty_state.html" with title="No audit entries" message="Actions in your workspaces will appear here." %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% include "components/pagination.html" with previous_url=previous_url next_url=next_url current=current total=total %}
+{% endblock %}
