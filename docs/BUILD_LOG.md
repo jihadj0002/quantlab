@@ -186,3 +186,40 @@ See `docs/PROGRESS.md` for the generated status board.
 - Login/logout events are workspace-scoped once the first workspace exists; entries created
   before any workspace is provisioned remain unscoped.
 
+
+## Day 6 — Dataset models and registry UI
+
+### Built
+
+- `apps/datasets` with models: `Dataset`, `DatasetVersion`, `DatasetColumn`, `DataSource`,
+  `DataImport`; enums for dataset type/status, version status, column type, missing policy,
+  import status and file format.
+- Constraints/indexes: workspace-scoped unique dataset slug, unique version number per dataset,
+  unique column name per version, composite indexes for catalogue/version/column/import queries.
+- Slug generator with collision suffixes and model validation; auto-incrementing dataset
+  versions.
+- Dataset services: create/update with writer guard, audit records (`dataset.created`,
+  `dataset.updated`), workspace-scoped lookup with membership/write checks, and a filterable
+  list query (search, type, status, workspace/all-workspaces).
+- Catalogue UI: list with search, workspace/type/status filters and pagination; create/edit
+  forms; detail page with metadata, latest version, versions table, schema table and import
+  history sections (empty states included).
+- Admin registrations for all dataset models; `apps.datasets` wired into settings and URLs.
+- Migration `datasets.0001_initial`; navigation route `/datasets/` now a real page.
+
+### Verified
+
+- `make check` — lint clean, **105 tests passed** (model validation, slug uniqueness and
+  collision handling, version/column constraints, service permissions and audit records, list
+  filters/scoping, pagination, create/detail/edit views, viewer 403 and 404 paths).
+- Live HTTP smoke: login → `/datasets/` → create "Smoke Prices" (time_series) → appears in
+  filtered list → detail page shows metadata, Versions/Schema/Imports sections → edit rename
+  succeeds; no server errors.
+- Migration applied cleanly.
+
+### Known gaps / notes
+
+- File upload, parsing, validation reports and artifact storage arrive Day 7; version
+  population/preview/Parquet normalization arrive Day 8.
+- Dataset delete UI is intentionally deferred until import/version lifecycle handling exists
+  (admin can delete for now).

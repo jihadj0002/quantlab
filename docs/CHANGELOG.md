@@ -54,3 +54,12 @@ All notable changes to QuantLab are documented here. The format follows
 - Audit log table with workspace/action filters and pagination.
 - Settings page service and shell; admin registrations; custom 403 page.
 - Navigation entries for Workspaces and Audit Log.
+
+#### Day 6 — Dataset models and registry UI
+- Added `apps.datasets` with Dataset, DatasetVersion, DatasetColumn, DataSource and DataImport
+  models, constraints, indexes and admin registrations.
+- Dataset catalogue services with workspace scoping, writer permissions, slug generation,
+  audit recording and filterable querying.
+- Dataset list UI with search, workspace/type/status filters and pagination.
+- Create/edit dataset forms and dataset detail page with metadata, version, schema and import
+  sections (empty states included).

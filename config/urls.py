@@ -10,6 +10,7 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("workspaces/", include("apps.workspace.urls")),
     path("audit/", include("apps.audit.urls")),
+    path("datasets/", include("apps.datasets.urls")),
     path("", views.landing, name="landing"),
     path("health/", views.health, name="health"),
     path("progress/", views.progress, name="progress"),
@@ -25,6 +26,7 @@ _REAL_ROUTES = {
     "workspace_list",
     "audit_log",
     "settings",
+    "datasets",
 }
 for _group in navigation.NAV_GROUPS:
     for _item in _group["items"]:

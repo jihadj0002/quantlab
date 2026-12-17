@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.workspace",
     "apps.audit",
+    "apps.datasets",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

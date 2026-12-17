@@ -3,10 +3,10 @@
 _Generated from `apps/core/progress_data.py` on 2026-12-17._
 
 - Target release: **v0.1.0**
-- Current day: **5 / 30**
-- Days complete: **5 / 30**
+- Current day: **6 / 30**
+- Days complete: **6 / 30**
 - Gates passed: **1 / 8**
-- MVP acceptance: **2 / 17**
+- MVP acceptance: **3 / 17**
 
 ## Phases
 
@@ -30,7 +30,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-17._
 | 3 | Foundation | Design system, layout, navigation, progress page | [x] done |
 | 4 | Foundation | Accounts and authentication | [x] done |
 | 5 | Platform data layer | Workspace, audit, admin, settings | [x] done |
-| 6 | Platform data layer | Dataset models and registry UI | [ ] pending |
+| 6 | Platform data layer | Dataset models and registry UI | [x] done |
 | 7 | Platform data layer | CSV, Excel, JSON import with validation | [ ] pending |
 | 8 | Platform data layer | Normalization, Parquet, preview, versioning, DatasetService | [ ] pending |
 | 9 | Independent engines | Engine framework and catalog | [ ] pending |
@@ -73,7 +73,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-17._
 
 1. [x] Application starts locally using Django
 2. [x] User can log in to the application
-3. [ ] User can create and manage datasets
+3. [x] User can create and manage datasets
 4. [ ] User can upload CSV and Excel files
 5. [ ] User can preview imported data
 6. [ ] User can select numerical columns

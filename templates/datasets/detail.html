@@ -1,0 +1,167 @@
+{% extends "base/layout.html" %}
+
+{% block title %}{{ dataset.name }} · Datasets · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title=dataset.name subtitle=dataset.description|default:"No description provided." %}
+
+<div class="toolbar">
+  <div class="badge-row">
+    {% include "components/badge.html" with label=dataset.get_dataset_type_display %}
+    {% include "components/badge.html" with label=dataset.get_status_display tone=status_tone %}
+    <span class="muted small">Workspace: {{ dataset.workspace.name }}</span>
+    <span class="muted small">Slug: <code>{{ dataset.slug }}</code></span>
+  </div>
+  <div class="form-actions toolbar-actions">
+    {% if can_edit %}<a class="button button-primary button-sm" href="{% url 'dataset_edit' dataset.pk %}">Edit dataset</a>{% endif %}
+    <a class="button button-secondary button-sm" href="{% url 'datasets' %}">Back to datasets</a>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card card-pad">
+    <h2 class="card-title">Metadata</h2>
+    <dl class="detail-list">
+      <div><dt>Type</dt><dd>{{ dataset.get_dataset_type_display }}</dd></div>
+      <div><dt>Status</dt><dd>{{ dataset.get_status_display }}</dd></div>
+      <div><dt>Workspace</dt><dd>{{ dataset.workspace.name }}</dd></div>
+      <div><dt>Slug</dt><dd><code>{{ dataset.slug }}</code></dd></div>
+      <div><dt>Source</dt><dd>{{ dataset.source.name|default:"—" }}</dd></div>
+      <div><dt>Created by</dt><dd>{{ dataset.created_by.username|default:"—" }}</dd></div>
+      <div><dt>Created</dt><dd>{{ dataset.created_at|date:"Y-m-d H:i" }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ dataset.updated_at|date:"Y-m-d H:i" }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card card-pad">
+    <h2 class="card-title">Latest version</h2>
+    {% if latest_version %}
+      <dl class="detail-list">
+        <div><dt>Version</dt><dd>v{{ latest_version.version }}</dd></div>
+        <div><dt>Status</dt><dd>{{ latest_version.get_status_display }}</dd></div>
+        <div><dt>Rows</dt><dd>{{ latest_version.row_count|default_if_none:"—" }}</dd></div>
+        <div><dt>Columns</dt><dd>{{ latest_version.column_count }}</dd></div>
+        <div><dt>Checksum</dt><dd>{% if latest_version.checksum %}<code>{{ latest_version.short_checksum }}</code>{% else %}—{% endif %}</dd></div>
+      </dl>
+    {% else %}
+      {% include "components/empty_state.html" with title="No versions yet" message="Import a file to create the first dataset version." %}
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Versions</h2></header>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Status</th>
+          <th>Rows</th>
+          <th>Columns</th>
+          <th>Checksum</th>
+          <th>Created</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for version in versions %}
+          <tr>
+            <td><strong>v{{ version.version }}</strong></td>
+            <td>{% include "components/badge.html" with label=version.get_status_display tone=version.status_tone %}</td>
+            <td>{{ version.row_count|default_if_none:"—" }}</td>
+            <td>{{ version.column_count }}</td>
+            <td>{% if version.checksum %}<code>{{ version.short_checksum }}</code>{% else %}—{% endif %}</td>
+            <td class="nowrap">{{ version.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ version.notes|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7">
+              {% include "components/empty_state.html" with title="No versions yet" message="Versions are created by imports and normalization." %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header card-head-row">
+    <h2 class="card-title">Schema</h2>
+    {% if latest_version %}<span class="muted small">from v{{ latest_version.version }}</span>{% endif %}
+  </header>
+  {% if columns %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Unit</th>
+            <th>Timezone</th>
+            <th>Missing policy</th>
+            <th>Nullable</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for column in columns %}
+            <tr>
+              <td>{{ column.position }}</td>
+              <td><code>{{ column.name }}</code></td>
+              <td>{{ column.get_data_type_display }}</td>
+              <td>{{ column.unit|default:"—" }}</td>
+              <td>{{ column.timezone|default:"—" }}</td>
+              <td>{{ column.get_missing_policy_display }}</td>
+              <td>{{ column.nullable|yesno:"Yes,No" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "components/empty_state.html" with title="No schema yet" message="Column metadata appears after a dataset version is imported and normalized." %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <header class="card-header card-head-row">
+    <h2 class="card-title">Imports</h2>
+    <span class="muted small">{{ imports|length }} recent</span>
+  </header>
+  {% if imports %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Status</th>
+            <th>File</th>
+            <th>Format</th>
+            <th>Rows</th>
+            <th>Errors</th>
+            <th>By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in imports %}
+            <tr>
+              <td class="nowrap">{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{% include "components/badge.html" with label=entry.get_status_display tone=entry.status_tone %}</td>
+              <td>{{ entry.original_filename|default:"—" }}</td>
+              <td>{{ entry.get_file_format_display }}</td>
+              <td>{{ entry.row_count|default_if_none:"—" }}</td>
+              <td>{{ entry.error_count }}</td>
+              <td>{{ entry.created_by.username|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "components/empty_state.html" with title="No imports yet" message="CSV, Excel and JSON imports arrive on Day 7." %}
+  {% endif %}
+</section>
+{% endblock %}

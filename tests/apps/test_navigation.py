@@ -36,9 +36,9 @@ def test_sidebar_lists_every_navigation_destination(auth_client):
 
 @pytest.mark.django_db
 def test_placeholder_shows_planned_day(auth_client):
-    response = auth_client.get(reverse("datasets"))
+    response = auth_client.get(reverse("lab_mathematics"))
     assert response.status_code == 200
-    assert b"Planned for Day 6" in response.content
+    assert b"Planned for Day 10" in response.content
 
 
 @pytest.mark.django_db

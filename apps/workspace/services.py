@@ -14,6 +14,7 @@ from apps.workspace.models import (
     ROLE_MEMBER,
     ROLE_OWNER,
     ROLE_VIEWER,
+    WRITER_ROLES,
     Workspace,
     WorkspaceMembership,
 )
@@ -189,6 +190,16 @@ def require_member(workspace: Workspace, user) -> Workspace:
 def require_manager(workspace: Workspace, user) -> Workspace:
     if workspace_role(workspace, user) not in MANAGER_ROLES:
         raise PermissionDenied("You do not have permission to manage this workspace.")
+    return workspace
+
+
+def can_write(workspace: Workspace, user) -> bool:
+    return workspace_role(workspace, user) in WRITER_ROLES
+
+
+def require_writer(workspace: Workspace, user) -> Workspace:
+    if workspace_role(workspace, user) not in WRITER_ROLES:
+        raise PermissionDenied("You do not have permission to modify this workspace.")
     return workspace
 
 
