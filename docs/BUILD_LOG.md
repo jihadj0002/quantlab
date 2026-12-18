@@ -223,3 +223,38 @@ See `docs/PROGRESS.md` for the generated status board.
   population/preview/Parquet normalization arrive Day 8.
 - Dataset delete UI is intentionally deferred until import/version lifecycle handling exists
   (admin can delete for now).
+
+## Day 7 — CSV, Excel and JSON import with validation
+
+### Built
+
+- Format parsers (`apps/datasets/parsers.py`): CSV (UTF-8, delimiter sniffing), XLSX via
+  openpyxl, and JSON arrays / `data`+`columns` objects.
+- Validation: header detection, empty/duplicate/oversized header names, row column-count
+  mismatches with source row numbers, empty-row skipping, row limits and type inference
+  (integer, float, boolean, date, datetime, string).
+- Import service (`apps/datasets/import_service.py`): extension/content-type/size checks,
+  filename sanitization, path-confined storage under `MEDIA_ROOT/imports/<workspace>/<dataset>/`,
+  SHA-256 checksums, import lifecycle (`processing → completed/failed`), dataset version and
+  column creation, and audit records (`dataset.imported`, `dataset.import_failed`).
+- Upload UI with accepted formats/limits and an inline validation report; dedicated import
+  report page; import history links from dataset detail.
+- Settings `DATASET_IMPORT_MAX_BYTES` (10 MB) and `DATASET_IMPORT_MAX_ROWS` (100k); runtime
+  dependencies openpyxl 3.1.5 and pyarrow 26.0.1 pinned.
+
+### Verified
+
+- `make check` — lint clean, **129 tests passed** (parser types/duplicates/row errors/empty
+  rows/encoding/limits, XLSX and JSON shapes, service lifecycle/audit, extension/MIME/size
+  rejection, traversal-safe filenames, viewer/foreign permissions, upload and report views).
+- Live HTTP smoke: upload good CSV → version v1 with 2 rows and schema columns; upload broken
+  CSV → validation report shows row 3 and "Expected 2 columns, found 1"; no server errors.
+- Plan amendment applied for Days 10/12–15 (expanded statistics, probability/RV/distribution
+  and sampling/inference scope).
+
+### Known gaps / notes
+
+- Parsed values remain in the original artifact; Parquet normalization, preview, column
+  metadata editing and the DatasetService arrive Day 8.
+- Imports fail atomically on any row error (no partial imports); this is intentional for
+  trustworthiness.

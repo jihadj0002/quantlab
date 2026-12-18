@@ -1,0 +1,35 @@
+<div class="import-report">
+  <div class="toolbar">
+    <div class="badge-row">
+      {% include "components/badge.html" with label=entry.get_status_display tone=entry.status_tone %}
+      <span class="muted small">{{ entry.original_filename|default:"—" }}</span>
+      <span class="muted small">{{ entry.row_count|default_if_none:"—" }} rows</span>
+      <span class="muted small">{{ entry.error_count }} error{{ entry.error_count|pluralize }}</span>
+    </div>
+    {% if entry.version %}
+      <a class="button button-secondary button-sm" href="{% url 'dataset_detail' dataset.pk %}">Open v{{ entry.version.version }}</a>
+    {% endif %}
+  </div>
+  {% if entry.errors %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for error in entry.errors %}
+            <tr>
+              <td>{% if error.row %}{{ error.row }}{% else %}—{% endif %}</td>
+              <td>{{ error.message }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted small">No validation errors.</p>
+  {% endif %}
+</div>

@@ -103,6 +103,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(env("QUANTLAB_MEDIA_DIR", default=str(BASE_DIR / "media")))
 
+# --- Dataset imports ----------------------------------------------------------
+DATASET_IMPORT_MAX_BYTES = env.int("QUANTLAB_IMPORT_MAX_BYTES", default=10 * 1024 * 1024)
+DATASET_IMPORT_MAX_ROWS = env.int("QUANTLAB_IMPORT_MAX_ROWS", default=100_000)
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Authentication flow ------------------------------------------------------

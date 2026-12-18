@@ -63,3 +63,11 @@ All notable changes to QuantLab are documented here. The format follows
 - Dataset list UI with search, workspace/type/status filters and pagination.
 - Create/edit dataset forms and dataset detail page with metadata, version, schema and import
   sections (empty states included).
+
+#### Day 7 — CSV, Excel and JSON import with validation
+- Added CSV/XLSX/JSON parsers with header, row-count, empty-row and dtype validation.
+- Import service with extension/content-type/size checks, sanitized path-confined storage,
+  SHA-256 checksums, lifecycle statuses, dataset versions/columns and audit records.
+- Upload page with accepted formats and inline validation report; dedicated import report page
+  and import history links on dataset detail.
+- Added openpyxl/pyarrow dependencies and configurable import size/row limits.

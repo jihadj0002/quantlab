@@ -13,7 +13,8 @@
     <span class="muted small">Slug: <code>{{ dataset.slug }}</code></span>
   </div>
   <div class="form-actions toolbar-actions">
-    {% if can_edit %}<a class="button button-primary button-sm" href="{% url 'dataset_edit' dataset.pk %}">Edit dataset</a>{% endif %}
+    {% if can_edit %}<a class="button button-primary button-sm" href="{% url 'dataset_import' dataset.pk %}">Import data</a>{% endif %}
+    {% if can_edit %}<a class="button button-secondary button-sm" href="{% url 'dataset_edit' dataset.pk %}">Edit dataset</a>{% endif %}
     <a class="button button-secondary button-sm" href="{% url 'datasets' %}">Back to datasets</a>
   </div>
 </div>
@@ -143,6 +144,7 @@
             <th>Rows</th>
             <th>Errors</th>
             <th>By</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -155,13 +157,16 @@
               <td>{{ entry.row_count|default_if_none:"—" }}</td>
               <td>{{ entry.error_count }}</td>
               <td>{{ entry.created_by.username|default:"—" }}</td>
+              <td class="table-actions">
+                <a class="button button-secondary button-sm" href="{% url 'dataset_import_report' entry.pk %}">Report</a>
+              </td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    {% include "components/empty_state.html" with title="No imports yet" message="CSV, Excel and JSON imports arrive on Day 7." %}
+    {% include "components/empty_state.html" with title="No imports yet" message="Upload a CSV, Excel or JSON file to create the first dataset version." %}
   {% endif %}
 </section>
 {% endblock %}

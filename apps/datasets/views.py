@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -10,8 +11,15 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
 
-from apps.datasets.forms import DatasetForm
-from apps.datasets.models import Dataset, DatasetStatus, DatasetType
+from apps.datasets.forms import DatasetForm, DatasetImportForm
+from apps.datasets.import_service import ImportValidationError, import_dataset_file
+from apps.datasets.models import (
+    DataImport,
+    Dataset,
+    DatasetStatus,
+    DatasetType,
+    ImportStatus,
+)
 from apps.datasets.services import (
     create_dataset,
     get_dataset_for_user,
@@ -217,4 +225,68 @@ def dataset_edit(request: HttpRequest, pk: int):
             "dataset": dataset,
             "workspace": dataset.workspace,
         },
+    )
+
+
+def dataset_import(request: HttpRequest, pk: int):
+    try:
+        dataset = get_dataset_for_user(pk, request.user, write=True)
+    except Dataset.DoesNotExist as exc:
+        raise Http404("Dataset not found.") from exc
+
+    report = None
+    if request.method == "POST":
+        form = DatasetImportForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                report = import_dataset_file(
+                    dataset,
+                    request.user,
+                    form.cleaned_data["file"],
+                    request=request,
+                )
+            except ImportValidationError as exc:
+                form.add_error("file", str(exc))
+            else:
+                if report.status == ImportStatus.COMPLETED:
+                    messages.success(
+                        request,
+                        f"Imported {report.row_count} rows from '{report.original_filename}'.",
+                    )
+                    return redirect("dataset_detail", pk=dataset.pk)
+                messages.error(
+                    request,
+                    "The file failed validation. Review the report below.",
+                )
+    else:
+        form = DatasetImportForm()
+
+    return render(
+        request,
+        "datasets/import.html",
+        {
+            "dataset": dataset,
+            "form": form,
+            "report": report,
+            "max_bytes": getattr(settings, "DATASET_IMPORT_MAX_BYTES", 10 * 1024 * 1024),
+            "max_rows": getattr(settings, "DATASET_IMPORT_MAX_ROWS", 100_000),
+        },
+    )
+
+
+def dataset_import_report(request: HttpRequest, pk: int):
+    entry = (
+        DataImport.objects.select_related("dataset", "version", "created_by").filter(pk=pk).first()
+    )
+    if entry is None:
+        raise Http404("Import not found.")
+    try:
+        dataset = get_dataset_for_user(entry.dataset_id, request.user)
+    except Dataset.DoesNotExist as exc:
+        raise Http404("Import not found.") from exc
+
+    return render(
+        request,
+        "datasets/import_report.html",
+        {"dataset": dataset, "entry": entry},
     )

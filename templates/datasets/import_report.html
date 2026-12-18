@@ -1,0 +1,49 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Import report · {{ dataset.name }} · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Import report" subtitle=dataset.name %}
+
+<div class="toolbar">
+  <div class="badge-row">
+    {% include "components/badge.html" with label=entry.get_status_display tone=entry.status_tone %}
+    <span class="muted small">{{ entry.original_filename|default:"—" }}</span>
+  </div>
+  <div class="form-actions toolbar-actions">
+    <a class="button button-secondary button-sm" href="{% url 'dataset_import' dataset.pk %}">Import another file</a>
+    <a class="button button-secondary button-sm" href="{% url 'dataset_detail' dataset.pk %}">Back to dataset</a>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card card-pad">
+    <h2 class="card-title">File</h2>
+    <dl class="detail-list">
+      <div><dt>Format</dt><dd>{{ entry.get_file_format_display }}</dd></div>
+      <div><dt>Content type</dt><dd>{{ entry.content_type|default:"—" }}</dd></div>
+      <div><dt>Size</dt><dd>{{ entry.size_bytes|filesizeformat }}</dd></div>
+      <div><dt>Checksum</dt><dd>{% if entry.checksum %}<code>{{ entry.checksum|slice:":12" }}</code>{% else %}—{% endif %}</dd></div>
+      <div><dt>Stored path</dt><dd><code>{{ entry.stored_path|default:"—" }}</code></dd></div>
+    </dl>
+  </section>
+
+  <section class="card card-pad">
+    <h2 class="card-title">Outcome</h2>
+    <dl class="detail-list">
+      <div><dt>Status</dt><dd>{{ entry.get_status_display }}</dd></div>
+      <div><dt>Rows</dt><dd>{{ entry.row_count|default_if_none:"—" }}</dd></div>
+      <div><dt>Errors</dt><dd>{{ entry.error_count }}</dd></div>
+      <div><dt>Version</dt><dd>{% if entry.version %}v{{ entry.version.version }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Imported by</dt><dd>{{ entry.created_by.username|default:"—" }}</dd></div>
+      <div><dt>Created</dt><dd>{{ entry.created_at|date:"Y-m-d H:i" }}</dd></div>
+      <div><dt>Finished</dt><dd>{{ entry.imported_at|date:"Y-m-d H:i"|default:"—" }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="card">
+  <header class="card-header"><h2 class="card-title">Validation report</h2></header>
+  {% include "datasets/_import_report.html" with entry=entry dataset=dataset %}
+</section>
+{% endblock %}

@@ -1,12 +1,12 @@
 # QuantLab — Build Progress
 
-_Generated from `apps/core/progress_data.py` on 2026-12-17._
+_Generated from `apps/core/progress_data.py` on 2026-12-19._
 
 - Target release: **v0.1.0**
-- Current day: **6 / 30**
-- Days complete: **6 / 30**
+- Current day: **7 / 30**
+- Days complete: **7 / 30**
 - Gates passed: **1 / 8**
-- MVP acceptance: **3 / 17**
+- MVP acceptance: **4 / 17**
 
 ## Phases
 
@@ -31,7 +31,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-17._
 | 4 | Foundation | Accounts and authentication | [x] done |
 | 5 | Platform data layer | Workspace, audit, admin, settings | [x] done |
 | 6 | Platform data layer | Dataset models and registry UI | [x] done |
-| 7 | Platform data layer | CSV, Excel, JSON import with validation | [ ] pending |
+| 7 | Platform data layer | CSV, Excel, JSON import with validation | [x] done |
 | 8 | Platform data layer | Normalization, Parquet, preview, versioning, DatasetService | [ ] pending |
 | 9 | Independent engines | Engine framework and catalog | [ ] pending |
 | 10 | Independent engines | Mathematics engine and safe expression parser | [ ] pending |
@@ -74,7 +74,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-17._
 1. [x] Application starts locally using Django
 2. [x] User can log in to the application
 3. [x] User can create and manage datasets
-4. [ ] User can upload CSV and Excel files
+4. [x] User can upload CSV and Excel files
 5. [ ] User can preview imported data
 6. [ ] User can select numerical columns
 7. [ ] User can perform descriptive statistical calculations

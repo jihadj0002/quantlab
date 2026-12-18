@@ -1,0 +1,52 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Import data · {{ dataset.name }} · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Import data" subtitle=dataset.name %}
+
+<div class="two-col">
+  <section class="card card-pad">
+    <h2 class="card-title">Upload a file</h2>
+    <p class="muted small">
+      Accepted: CSV, Excel (XLSX) and JSON. CSV and JSON must be UTF-8 encoded.
+      Maximum {{ max_bytes|filesizeformat }} and {{ max_rows }} rows.
+    </p>
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "components/field.html" with field=field %}
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">Validate and import</button>
+        <a class="button button-secondary" href="{% url 'dataset_detail' dataset.pk %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card card-pad">
+    <h2 class="card-title">What gets validated</h2>
+    <ul class="plain-list">
+      <li>Header row: empty names and duplicate columns.</li>
+      <li>Rows: column counts and empty rows.</li>
+      <li>Types: integer, float, boolean, date and datetime inference.</li>
+      <li>Security: extension, content type, size limit and confined storage.</li>
+    </ul>
+  </section>
+</div>
+
+{% if report %}
+  <section class="card">
+    <header class="card-header card-head-row">
+      <h2 class="card-title">Validation report</h2>
+      <span class="muted small">{{ report.original_filename }}</span>
+    </header>
+    {% include "datasets/_import_report.html" with entry=report dataset=dataset %}
+  </section>
+{% endif %}
+{% endblock %}

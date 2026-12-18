@@ -60,3 +60,10 @@ class DatasetForm(forms.ModelForm):
 
     def clean_description(self):
         return (self.cleaned_data.get("description") or "").strip()
+
+
+class DatasetImportForm(forms.Form):
+    file = forms.FileField(
+        widget=forms.ClearableFileInput(attrs={"class": "input", "accept": ".csv,.xlsx,.json"}),
+        help_text="CSV, XLSX or JSON. CSV and JSON must be UTF-8 encoded.",
+    )
