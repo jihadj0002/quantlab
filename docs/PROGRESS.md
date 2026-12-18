@@ -3,10 +3,10 @@
 _Generated from `apps/core/progress_data.py` on 2026-12-19._
 
 - Target release: **v0.1.0**
-- Current day: **7 / 30**
-- Days complete: **7 / 30**
-- Gates passed: **1 / 8**
-- MVP acceptance: **4 / 17**
+- Current day: **8 / 30**
+- Days complete: **8 / 30**
+- Gates passed: **2 / 8**
+- MVP acceptance: **5 / 17**
 
 ## Phases
 
@@ -32,7 +32,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-19._
 | 5 | Platform data layer | Workspace, audit, admin, settings | [x] done |
 | 6 | Platform data layer | Dataset models and registry UI | [x] done |
 | 7 | Platform data layer | CSV, Excel, JSON import with validation | [x] done |
-| 8 | Platform data layer | Normalization, Parquet, preview, versioning, DatasetService | [ ] pending |
+| 8 | Platform data layer | Normalization, Parquet, preview, versioning, DatasetService | [x] done |
 | 9 | Independent engines | Engine framework and catalog | [ ] pending |
 | 10 | Independent engines | Mathematics engine and safe expression parser | [ ] pending |
 | 11 | Independent engines | Statistics: descriptive, dispersion, position, shape | [ ] pending |
@@ -61,7 +61,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-19._
 | Gate | Day | Theme | Demonstrable result | Status |
 |---|---|---|---|---|
 | G1 | 4 | Foundation | Register, log in, authenticated dashboard | [x] done |
-| G2 | 8 | Datasets | Upload, validate, preview, version | [ ] pending |
+| G2 | 8 | Datasets | Upload, validate, preview, version | [x] done |
 | G3 | 15 | Engines | All core engines usable in the labs | [ ] pending |
 | G4 | 18 | Experiments | Reproducible runs, history, comparison | [ ] pending |
 | G5 | 21 | Visualization | Charts generated, saved, reopened | [ ] pending |
@@ -75,7 +75,7 @@ _Generated from `apps/core/progress_data.py` on 2026-12-19._
 2. [x] User can log in to the application
 3. [x] User can create and manage datasets
 4. [x] User can upload CSV and Excel files
-5. [ ] User can preview imported data
+5. [x] User can preview imported data
 6. [ ] User can select numerical columns
 7. [ ] User can perform descriptive statistical calculations
 8. [ ] User can perform probability calculations

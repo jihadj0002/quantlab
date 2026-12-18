@@ -1145,3 +1145,53 @@ td.table-actions .button {
   font-size: 0.9rem;
   line-height: 1.7;
 }
+
+.version-pills {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: var(--space-1) 0;
+}
+
+.stat-value-small {
+  font-size: 1rem;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.preview-table td {
+  white-space: nowrap;
+}
+
+.column-editor td {
+  vertical-align: top;
+  min-width: 120px;
+}
+
+.column-editor td input[type="text"],
+.column-editor td select {
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.column-editor-check {
+  width: 70px;
+}

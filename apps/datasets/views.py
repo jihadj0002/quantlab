@@ -4,22 +4,32 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.forms import modelformset_factory
 from django.http import Http404, HttpRequest
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
 
-from apps.datasets.forms import DatasetForm, DatasetImportForm
+from apps.audit.services import record
+from apps.datasets.dataset_service import DatasetFrameError, preview_version
+from apps.datasets.forms import (
+    ColumnMetadataForm,
+    DatasetForm,
+    DatasetImportForm,
+)
 from apps.datasets.import_service import ImportValidationError, import_dataset_file
 from apps.datasets.models import (
     DataImport,
     Dataset,
+    DatasetColumn,
     DatasetStatus,
     DatasetType,
     ImportStatus,
+    VersionStatus,
 )
+from apps.datasets.normalization import build_schema_payload
 from apps.datasets.services import (
     create_dataset,
     get_dataset_for_user,
@@ -30,6 +40,12 @@ from apps.workspace.models import WRITER_ROLES, WorkspaceMembership
 from apps.workspace.services import membership_for, require_writer, workspaces_for_user
 
 PAGE_SIZE = 12
+ColumnMetadataFormSet = modelformset_factory(
+    DatasetColumn,
+    form=ColumnMetadataForm,
+    extra=0,
+    can_delete=False,
+)
 
 
 def _page_url(params: dict[str, str], number: int) -> str:
@@ -289,4 +305,103 @@ def dataset_import_report(request: HttpRequest, pk: int):
         request,
         "datasets/import_report.html",
         {"dataset": dataset, "entry": entry},
+    )
+
+
+def dataset_preview(request: HttpRequest, pk: int):
+    try:
+        dataset = get_dataset_for_user(pk, request.user)
+    except Dataset.DoesNotExist as exc:
+        raise Http404("Dataset not found.") from exc
+
+    versions = list(dataset.versions.select_related("created_by").all())
+    latest = versions[0] if versions else None
+    selected = request.GET.get("version", "").strip()
+    entry = latest
+    if selected:
+        try:
+            number = int(selected)
+        except ValueError as exc:
+            raise Http404("Dataset version not found.") from exc
+        entry = next((item for item in versions if item.version == number), None)
+        if entry is None:
+            raise Http404("Dataset version not found.")
+
+    preview = None
+    preview_error = ""
+    if entry is not None:
+        if entry.status != VersionStatus.READY:
+            preview_error = "This version is not ready for preview."
+        else:
+            try:
+                preview = preview_version(entry)
+            except DatasetFrameError as exc:
+                preview_error = str(exc)
+
+    membership = membership_for(dataset.workspace, request.user)
+    return render(
+        request,
+        "datasets/preview.html",
+        {
+            "dataset": dataset,
+            "versions": versions,
+            "version": entry,
+            "latest_version": latest,
+            "preview": preview,
+            "preview_error": preview_error,
+            "can_edit": bool(membership and membership.can_write),
+            "is_latest": bool(entry and latest and entry.pk == latest.pk),
+        },
+    )
+
+
+def dataset_columns(request: HttpRequest, pk: int, version: int):
+    try:
+        dataset = get_dataset_for_user(pk, request.user, write=True)
+    except Dataset.DoesNotExist as exc:
+        raise Http404("Dataset not found.") from exc
+
+    entry = dataset.versions.filter(version=version).first()
+    if entry is None:
+        raise Http404("Dataset version not found.")
+    latest = dataset.versions.order_by("-version").first()
+    if latest is None or entry.pk != latest.pk:
+        raise PermissionDenied("Only the latest version's column metadata can be edited.")
+
+    queryset = DatasetColumn.objects.filter(version=entry).order_by("position", "id")
+    if request.method == "POST":
+        formset = ColumnMetadataFormSet(request.POST, queryset=queryset)
+        if formset.is_valid():
+            formset.save()
+            columns = list(DatasetColumn.objects.filter(version=entry).order_by("position", "id"))
+            schema = entry.schema or {}
+            entry.schema = build_schema_payload(
+                columns,
+                source_format=schema.get("source_format", ""),
+                sheet_name=schema.get("sheet_name", ""),
+                skipped_empty_rows=schema.get("skipped_empty_rows", 0),
+                header_count=schema.get("header_count", len(columns)),
+            )
+            entry.save(update_fields=["schema"])
+            record(
+                "dataset.columns_updated",
+                user=request.user,
+                workspace=dataset.workspace,
+                description=(f"Updated column metadata for '{dataset.name}' v{entry.version}"),
+                object_type="dataset_version",
+                object_id=entry.pk,
+                metadata={"version": entry.version, "columns": len(columns)},
+                request=request,
+            )
+            messages.success(request, f"Column metadata saved for v{entry.version}.")
+            return redirect(
+                f"{reverse('dataset_preview', args=[dataset.pk])}?version={entry.version}"
+            )
+    else:
+        formset = ColumnMetadataFormSet(queryset=queryset)
+
+    return render(
+        request,
+        "datasets/columns.html",
+        {"dataset": dataset, "version": entry, "formset": formset},
     )

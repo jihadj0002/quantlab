@@ -12,7 +12,7 @@ Status vocabulary: "done", "in_progress", "pending", "deferred".
 from __future__ import annotations
 
 RELEASE = "v0.1.0"
-CURRENT_DAY = 7
+CURRENT_DAY = 8
 
 PHASES: list[dict] = [
     {"name": "Foundation", "days": "1-4", "gate": "G1"},
@@ -67,7 +67,7 @@ DAYS: list[dict] = [
         "day": 8,
         "phase": "Platform data layer",
         "title": "Normalization, Parquet, preview, versioning, DatasetService",
-        "status": "pending",
+        "status": "done",
     },
     {
         "day": 9,
@@ -206,7 +206,7 @@ GATES: list[dict] = [
         "day": 8,
         "theme": "Datasets",
         "result": "Upload, validate, preview, version",
-        "status": "pending",
+        "status": "done",
     },
     {
         "gate": "G3",
@@ -257,7 +257,7 @@ ACCEPTANCE: list[dict] = [
     {"item": "User can log in to the application", "status": "done"},
     {"item": "User can create and manage datasets", "status": "done"},
     {"item": "User can upload CSV and Excel files", "status": "done"},
-    {"item": "User can preview imported data", "status": "pending"},
+    {"item": "User can preview imported data", "status": "done"},
     {"item": "User can select numerical columns", "status": "pending"},
     {"item": "User can perform descriptive statistical calculations", "status": "pending"},
     {"item": "User can perform probability calculations", "status": "pending"},

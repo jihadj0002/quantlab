@@ -20,6 +20,12 @@ from apps.datasets.models import (
     ImportStatus,
     VersionStatus,
 )
+from apps.datasets.normalization import (
+    DatasetNormalizationError,
+    build_schema_payload,
+    normalize_table,
+    parquet_bytes,
+)
 from apps.datasets.parsers import DatasetParseError, parse_upload
 from apps.workspace.services import require_writer
 
@@ -127,29 +133,36 @@ def import_dataset_file(dataset, user, upload, *, request=None) -> DataImport:
         _record_failure(entry, user, request)
         return entry
 
+    try:
+        artifact_table = normalize_table(table)
+        artifact_content = parquet_bytes(artifact_table)
+    except DatasetNormalizationError as exc:
+        _fail(entry, [{"row": None, "message": str(exc)}])
+        _record_failure(entry, user, request)
+        return entry
+
+    artifact_checksum = hashlib.sha256(artifact_content).hexdigest()
+    artifact_path, artifact_target = _normalized_target(dataset.workspace_id, dataset.pk)
+    try:
+        artifact_target.write_bytes(artifact_content)
+    except OSError as exc:
+        raise ImportValidationError("The normalized dataset artifact could not be stored.") from exc
+
     with transaction.atomic():
         version = DatasetVersion.objects.create(
             dataset=dataset,
             status=VersionStatus.READY,
             row_count=table.row_count,
             column_count=table.column_count,
-            checksum=checksum,
-            artifact_path=str(relative_path),
-            schema={
-                "columns": [
-                    {
-                        "name": column.name,
-                        "data_type": column.data_type,
-                        "position": column.position,
-                        "nullable": column.nullable,
-                    }
-                    for column in table.columns
-                ],
-                "source_format": file_format,
-                "sheet_name": table.sheet_name,
-                "skipped_empty_rows": table.skipped_empty_rows,
-                "header_count": table.column_count,
-            },
+            checksum=artifact_checksum,
+            artifact_path=str(artifact_path),
+            schema=build_schema_payload(
+                table.columns,
+                source_format=file_format,
+                sheet_name=table.sheet_name,
+                skipped_empty_rows=table.skipped_empty_rows,
+                header_count=table.column_count,
+            ),
             notes=f"Imported from {safe_name}",
             created_by=user,
         )
@@ -193,10 +206,27 @@ def import_dataset_file(dataset, user, upload, *, request=None) -> DataImport:
 
 
 def _storage_target(workspace_id: int, dataset_id: int, filename: str) -> tuple[Path, Path]:
-    root = Path(settings.MEDIA_ROOT).resolve()
-    relative = (
-        Path("imports") / str(workspace_id) / str(dataset_id) / f"{uuid4().hex[:12]}-{filename}"
+    return _confined_target(
+        "imports",
+        str(workspace_id),
+        str(dataset_id),
+        f"{uuid4().hex[:12]}-{filename}",
     )
+
+
+def _normalized_target(workspace_id: int, dataset_id: int) -> tuple[Path, Path]:
+    return _confined_target(
+        "imports",
+        str(workspace_id),
+        str(dataset_id),
+        "normalized",
+        f"{uuid4().hex}.parquet",
+    )
+
+
+def _confined_target(*parts: str) -> tuple[Path, Path]:
+    root = Path(settings.MEDIA_ROOT).resolve()
+    relative = Path(*parts)
     target = (root / relative).resolve()
     if not target.is_relative_to(root):
         raise ImportValidationError("Invalid upload path.")

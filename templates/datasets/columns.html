@@ -1,0 +1,89 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Column metadata · {{ dataset.name }} · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Column metadata" subtitle=dataset.name %}
+
+<div class="toolbar">
+  <div class="badge-row">
+    {% include "components/badge.html" with label="Latest version" tone="progress" %}
+    <span class="muted small">v{{ version.version }}</span>
+  </div>
+  <div class="form-actions toolbar-actions">
+    <a class="button button-secondary button-sm" href="{% url 'dataset_preview' dataset.pk %}?version={{ version.version }}">Back to preview</a>
+  </div>
+</div>
+
+<form method="post" class="card card-pad">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}
+    <div class="alert alert-error" role="alert">
+      {% for error in formset.non_form_errors %}{{ error }}{% endfor %}
+    </div>
+  {% endif %}
+  <p class="muted small">
+    Metadata only: editing units, timezones, missing policies and descriptions never rewrites
+    the stored version artifact or its checksum. Only the latest version is editable.
+  </p>
+  <div class="table-wrap">
+    <table class="table column-editor">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type</th>
+          <th>Unit</th>
+          <th>Timezone</th>
+          <th>Missing policy</th>
+          <th>Nullable</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for form in formset %}
+          <tr>
+            <td>
+              {{ form.id }}
+              <strong>{{ form.instance.name }}</strong>
+              <div class="muted small">#{{ form.instance.position }}</div>
+              {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+            <td>{% include "components/badge.html" with label=form.instance.get_data_type_display %}</td>
+            <td>
+              {{ form.unit }}
+              {% for error in form.unit.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+            <td>
+              {{ form.timezone }}
+              {% for error in form.timezone.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+            <td>
+              {{ form.missing_policy }}
+              {% for error in form.missing_policy.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+            <td class="column-editor-check">
+              {{ form.nullable }}
+              {% for error in form.nullable.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+            <td>
+              {{ form.description }}
+              {% for error in form.description.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7">
+              {% include "components/empty_state.html" with title="No columns" message="This version has no column metadata." %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="button button-primary">Save column metadata</button>
+    <a class="button button-secondary" href="{% url 'dataset_preview' dataset.pk %}?version={{ version.version }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Preview · {{ dataset.name }} · QuantLab{% endblock %}
+
+{% block app_content %}
+{% include "components/page_header.html" with title="Data preview" subtitle=dataset.name %}
+
+<div class="toolbar">
+  <div class="version-pills">
+    {% for item in versions %}
+      <a class="button button-sm {% if version and item.pk == version.pk %}button-primary{% else %}button-secondary{% endif %}" href="{% url 'dataset_preview' dataset.pk %}?version={{ item.version }}">v{{ item.version }}</a>
+    {% endfor %}
+  </div>
+  <div class="form-actions toolbar-actions">
+    {% if can_edit and is_latest and version %}<a class="button button-primary button-sm" href="{% url 'dataset_columns' dataset.pk version.version %}">Edit column metadata</a>{% endif %}
+    {% if can_edit %}<a class="button button-secondary button-sm" href="{% url 'dataset_import' dataset.pk %}">Import new version</a>{% endif %}
+    <a class="button button-secondary button-sm" href="{% url 'dataset_detail' dataset.pk %}">Back to dataset</a>
+  </div>
+</div>
+
+{% if not version %}
+  <section class="card">
+    {% if can_edit %}
+      {% include "components/empty_state.html" with title="No versions to preview" message="Import a CSV, Excel or JSON file to create the first version." %}
+    {% else %}
+      {% include "components/empty_state.html" with title="No versions to preview" message="Nothing has been imported into this dataset yet." %}
+    {% endif %}
+  </section>
+{% elif preview_error %}
+  <div class="alert alert-error" role="alert">{{ preview_error }}</div>
+{% else %}
+  <div class="stat-grid">
+    <section class="card card-pad">
+      <span class="muted small">Version</span>
+      <div class="stat-value">v{{ version.version }}</div>
+      <span class="muted small">{{ version.get_status_display }}</span>
+    </section>
+    <section class="card card-pad">
+      <span class="muted small">Rows</span>
+      <div class="stat-value">{{ preview.row_count }}</div>
+      <span class="muted small">showing first {{ preview.rows|length }}</span>
+    </section>
+    <section class="card card-pad">
+      <span class="muted small">Columns</span>
+      <div class="stat-value">{{ preview.columns|length }}</div>
+      <span class="muted small">{{ version.schema.source_format|default:"—" }}</span>
+    </section>
+    <section class="card card-pad">
+      <span class="muted small">Checksum</span>
+      <div class="stat-value stat-value-small"><code>{{ version.short_checksum }}</code></div>
+      <span class="muted small">SHA-256 of Parquet artifact</span>
+    </section>
+  </div>
+
+  <section class="card">
+    <header class="card-header card-head-row">
+      <h2 class="card-title">First rows</h2>
+      <span class="muted small">v{{ version.version }}</span>
+    </header>
+    {% if preview.rows %}
+      <div class="table-wrap">
+        <table class="table preview-table">
+          <thead>
+            <tr>
+              {% for column in preview.columns %}
+                <th>
+                  {{ column.name }}
+                  <div class="muted small">{{ column.data_type_label }}</div>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview.rows %}
+              <tr>
+                {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include "components/empty_state.html" with title="No rows" message="This version contains no previewable rows." %}
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <header class="card-header card-head-row">
+      <h2 class="card-title">Column profile</h2>
+      <span class="muted small">dtypes, nulls and ranges</span>
+    </header>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Unit</th>
+            <th>Timezone</th>
+            <th>Missing policy</th>
+            <th>Nullable</th>
+            <th>Nulls</th>
+            <th>Min</th>
+            <th>Max</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for column in preview.columns %}
+            <tr>
+              <td>{{ column.position }}</td>
+              <td><code>{{ column.name }}</code></td>
+              <td>{% include "components/badge.html" with label=column.data_type_label %}</td>
+              <td>{{ column.unit|default:"—" }}</td>
+              <td>{{ column.timezone|default:"—" }}</td>
+              <td>{{ column.missing_policy_label }}</td>
+              <td>{{ column.nullable|yesno:"Yes,No" }}</td>
+              <td>{{ column.null_count }}</td>
+              <td>{{ column.min|default:"—" }}</td>
+              <td>{{ column.max|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

@@ -13,7 +13,8 @@
     <span class="muted small">Slug: <code>{{ dataset.slug }}</code></span>
   </div>
   <div class="form-actions toolbar-actions">
-    {% if can_edit %}<a class="button button-primary button-sm" href="{% url 'dataset_import' dataset.pk %}">Import data</a>{% endif %}
+    {% if latest_version %}<a class="button button-primary button-sm" href="{% url 'dataset_preview' dataset.pk %}">Preview data</a>{% endif %}
+    {% if can_edit %}<a class="button button-secondary button-sm" href="{% url 'dataset_import' dataset.pk %}">Import data</a>{% endif %}
     {% if can_edit %}<a class="button button-secondary button-sm" href="{% url 'dataset_edit' dataset.pk %}">Edit dataset</a>{% endif %}
     <a class="button button-secondary button-sm" href="{% url 'datasets' %}">Back to datasets</a>
   </div>
@@ -63,6 +64,7 @@
           <th>Checksum</th>
           <th>Created</th>
           <th>Notes</th>
+          <th class="table-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -75,10 +77,14 @@
             <td>{% if version.checksum %}<code>{{ version.short_checksum }}</code>{% else %}—{% endif %}</td>
             <td class="nowrap">{{ version.created_at|date:"Y-m-d H:i" }}</td>
             <td>{{ version.notes|default:"—" }}</td>
+            <td class="table-actions">
+              <a class="button button-secondary button-sm" href="{% url 'dataset_preview' dataset.pk %}?version={{ version.version }}">Preview</a>
+              {% if can_edit and forloop.first %}<a class="button button-secondary button-sm" href="{% url 'dataset_columns' dataset.pk version.version %}">Columns</a>{% endif %}
+            </td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="7">
+            <td colspan="8">
               {% include "components/empty_state.html" with title="No versions yet" message="Versions are created by imports and normalization." %}
             </td>
           </tr>

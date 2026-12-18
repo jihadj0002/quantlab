@@ -71,3 +71,13 @@ All notable changes to QuantLab are documented here. The format follows
 - Upload page with accepted formats and inline validation report; dedicated import report page
   and import history links on dataset detail.
 - Added openpyxl/pyarrow dependencies and configurable import size/row limits.
+
+#### Day 8 — Normalization, Parquet, preview, versioning, DatasetService
+- Added typed Arrow normalization, Parquet artifact writing, version checksums and full
+  schema metadata; import failures now cover normalization errors.
+- Added `DatasetService` with dataset/version/schema access, frame loading with column
+  selection, artifact path confinement and membership enforcement.
+- Added preview page with version selection, first rows, dtypes, null counts and min/max.
+- Added latest-version column metadata editor with schema sync, immutability guards and
+  `dataset.columns_updated` audit entries.
+- Re-upload creates new versions while older artifacts remain unchanged (Gate G2).

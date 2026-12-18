@@ -258,3 +258,42 @@ See `docs/PROGRESS.md` for the generated status board.
   metadata editing and the DatasetService arrive Day 8.
 - Imports fail atomically on any row error (no partial imports); this is intentional for
   trustworthiness.
+
+## Day 8 — Normalization, Parquet, preview, versioning, DatasetService
+
+### Built
+
+- Normalization (`apps/datasets/normalization.py`): converts parsed rows into typed PyArrow
+  columns (int64, float64, boolean, date32, timestamp, string) and writes Parquet bytes;
+  normalization failures fail the import cleanly.
+- Import service now stores a versioned Parquet artifact beside the original upload, records
+  the Parquet SHA-256 as the version checksum, and builds full schema metadata (types, units,
+  timezones, missing policy, nullability, descriptions).
+- `DatasetService` (`apps/datasets/dataset_service.py`): `get_dataset`, `get_version`,
+  `get_schema`, `get_frame(version, columns)` with membership checks, artifact path
+  confinement, ready-state enforcement and column selection errors.
+- Preview helpers: first-row table, dtypes, null counts and min/max ranges.
+- Preview UI with version pills, summary cards, first-rows table and column profile;
+  version links from dataset detail.
+- Column metadata editor (latest version only): unit, timezone, missing policy, nullability,
+  description; schema JSON updates without rewriting the artifact or checksum; audit
+  `dataset.columns_updated`; older versions remain immutable.
+- Re-upload creates a new version while older versions keep their own artifacts/checksums.
+
+### Verified
+
+- `make check` — lint clean, **146 tests passed** (Arrow type normalization, overflow failure,
+  Parquet artifact/checksum/schema, DatasetService frame selection/errors/permissions,
+  v1/v2 immutability, preview rows/profile/limit/version selection/foreign/user restrictions,
+  column editor validation/schema sync/immutability/audit).
+- Live HTTP smoke: new dataset → upload v1 CSV → upload v2 CSV → preview defaults to v2
+  showing Gamma/Delta/Epsilon; `?version=1` shows Alpha/Beta with null count; detail lists
+  both versions with preview links; column metadata editor renders for latest version.
+- **Gate G2 passed**: upload, validate, preview and version flows work end to end.
+
+### Known gaps / notes
+
+- Framing uses PyArrow directly; pandas/NumPy integration lands with the engine days
+  (Days 10–15) through the same DatasetService.
+- Preview column list selection is available through `DatasetService.get_frame(columns=...)`;
+  the user-facing numerical-column picker arrives with statistics labs (Days 11–13).

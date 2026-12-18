@@ -5,7 +5,7 @@ from __future__ import annotations
 from django import forms
 from django.utils.text import slugify
 
-from apps.datasets.models import Dataset
+from apps.datasets.models import Dataset, DatasetColumn
 
 
 def _style(form: forms.BaseForm) -> forms.BaseForm:
@@ -67,3 +67,15 @@ class DatasetImportForm(forms.Form):
         widget=forms.ClearableFileInput(attrs={"class": "input", "accept": ".csv,.xlsx,.json"}),
         help_text="CSV, XLSX or JSON. CSV and JSON must be UTF-8 encoded.",
     )
+
+
+class ColumnMetadataForm(forms.ModelForm):
+    class Meta:
+        model = DatasetColumn
+        fields = ["unit", "timezone", "missing_policy", "nullable", "description"]
+        widgets = {
+            "unit": forms.TextInput(attrs={"class": "input", "maxlength": 50}),
+            "timezone": forms.TextInput(attrs={"class": "input", "maxlength": 64}),
+            "missing_policy": forms.Select(attrs={"class": "input"}),
+            "description": forms.TextInput(attrs={"class": "input"}),
+        }
