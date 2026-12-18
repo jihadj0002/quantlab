@@ -921,11 +921,12 @@ Definition of a "viewable update": a stable URL that renders the new capability,
 
 **Backend slice**
 - Arithmetic, algebra, calculus (numeric derivatives and integrals), numerical root finding, basic optimization (gradient descent, golden section).
+- Basic matrix/vector operations: creation, multiplication, transpose, inverse, determinant.
 - Restricted expression parser: allowlisted functions and operators, AST-only evaluation, rejection of imports, names, attributes, dunder access.
 - Operation schemas for UI form generation.
 
 **Frontend slice**
-- Math Lab: operation picker, parameter form, result card, formatted output, error display.
+- Math Lab: operation picker, parameter form (including basic matrix inputs), result card, formatted output, error display.
 
 **Viewable verification:** mean of `[2,-1,3,-2,3]` equals 1; integral of x² over [0,1] matches the analytic value; the parser rejects `__import__` and dunder access.
 
@@ -960,61 +961,68 @@ Definition of a "viewable update": a stable URL that renders the new capability,
 **Goal:** correlation and regression analysis with transparent outputs.
 
 **Backend slice**
-- Covariance, Pearson and Spearman correlation.
+- Covariance, Pearson, Spearman, Kendall tau and partial correlation.
 - Linear, multiple, and polynomial regression; coefficients, intercept, R², residuals, standard errors.
-- Optional logistic regression for binary targets.
+- Multiple regression diagnostics: design matrix with multiple predictors, adjusted R², F-test, coefficient SE/t/p/CI, VIF/collinearity, Durbin–Watson, Breusch–Pagan, residual normality and categorical encoding.
+- Optional robust standard errors and logistic regression for binary targets.
 - Insufficient-data and collinearity warnings.
 
 **Frontend slice**
-- Correlation page for two columns.
-- Regression page: X/Y selection, degree, coefficient table, residual summary, interpretation notes.
+- Correlation page for two columns (with method selection).
+- Regression page: multi-X/Y selection, degree, coefficient table, diagnostics summary, residual summary, interpretation notes.
 
-**Viewable verification:** a perfect-line fixture yields exact slope/intercept and R² equal to 1; the UI shows coefficients and residuals.
+**Viewable verification:** a perfect-line fixture yields exact slope/intercept and R² equal to 1; a multi-predictor fixture shows coefficients, VIF and residual diagnostics.
 
-**Automated checks:** parity with Statsmodels; edge cases (constant X, too few rows).
+**Automated checks:** parity with Statsmodels; edge cases (constant X, too few rows); multi-X diagnostics.
 
 **Done when:** correlation and regression are usable. Tag `day-12`.
 
 ---
 
-### Day 13 — Probability engine
+### Day 13 — Probability, random variables and distributions
 
-**Goal:** probability and uncertainty calculations as a first-class lab.
+**Goal:** probability and uncertainty calculations as a first-class lab, built around random variables.
 
 **Backend slice**
-- Distributions: normal, binomial, Poisson, Student t, lognormal; PDF, CDF, quantile, tail probability.
+- Random-variable toolkit: PMF/PDF, CDF, expectation, variance, transformations, joint and conditional variables, law of total probability.
+- Discrete distributions: Bernoulli, binomial, geometric, negative binomial, hypergeometric, Poisson, discrete uniform.
+- Continuous distributions: uniform, normal, lognormal, exponential, gamma, beta, chi-square, Student t, F, Weibull.
+- Distribution operations: PDF/PMF, CDF, quantile, tail probability, mean/variance.
 - Conditional and joint probability; Bayes update.
 - Confidence intervals; sampling and resampling.
 - Parameter validation.
 
 **Frontend slice**
-- Probability calculator: distribution, parameters, value, mode, threshold probability; result explanation.
+- Probability calculator: random variable/distribution picker, parameters, value, mode, threshold probability; result explanation with moments.
 
-**Viewable verification:** standard-normal CDF at 0 equals 0.5; a threshold-probability example computes; a Bayes example updates prior to posterior.
+**Viewable verification:** standard-normal CDF at 0 equals 0.5; a Bernoulli expectation/variance example matches theory; a non-normal CDF (e.g. gamma) computes; a Bayes example updates prior to posterior.
 
-**Automated checks:** parity with SciPy; invalid parameters; numerical stability.
+**Automated checks:** parity with SciPy across the distribution catalog; invalid parameters; numerical stability; RV moment checks.
 
 **Done when:** probability calculations are visible and tested. Tag `day-13`.
 
 ---
 
-### Day 14 — Linear algebra and hypothesis testing
+### Day 14 — Linear algebra, sampling and hypothesis testing
 
-**Goal:** matrix computation and statistical inference.
+**Goal:** matrix computation, sampling foundations and statistical inference.
 
 **Backend slice**
-- Matrix/vector operations, multiplication, inverse, determinant, transpose, rank.
-- Eigenvalues/eigenvectors, SVD, PCA, covariance matrices.
-- Hypothesis tests: t-test, z-test, chi-square.
-- Dimension and singularity validation.
+- Advanced matrix/vector operations: rank, eigenvalues/eigenvectors, SVD, PCA, covariance matrices.
+- Sampling methods: simple random, stratified, systematic, cluster, bootstrap, permutation.
+- Sampling distributions: standard error, central limit theorem demonstration, resampling summaries.
+- Hypothesis tests: one/two-sample and paired t-test, z-test, chi-square goodness-of-fit and independence, ANOVA, Mann–Whitney, Wilcoxon, Kruskal–Wallis, proportion, variance/F and normality tests.
+- Effect sizes, multiple-comparison correction and p-value interpretation.
+- Dimension, singularity and sample-size validation.
 
 **Frontend slice**
 - Matrix calculator with editable grid.
-- Hypothesis-test page with dataset/column inputs and p-value interpretation.
+- Sampling page with method, sample size and distribution summary.
+- Hypothesis-test page with dataset/column inputs, test picker, effect size and p-value interpretation.
 
-**Viewable verification:** known matrix inverse; PCA explained variance on a sample; t-test result with p-value and decision.
+**Viewable verification:** known matrix inverse; PCA explained variance on a sample; bootstrap standard error matches theory on a synthetic fixture; t-test and ANOVA results show p-values and decisions.
 
-**Automated checks:** parity with NumPy; singular-matrix and mismatched-dimension errors.
+**Automated checks:** parity with NumPy/SciPy/Statsmodels; singular-matrix and mismatched-dimension errors; sampling reproducibility; test edge cases.
 
 **Done when:** linear algebra and inference are usable in the UI. Tag `day-14`.
 
@@ -1026,8 +1034,9 @@ Definition of a "viewable update": a stable URL that renders the new capability,
 
 **Backend slice**
 - Moving average, exponential smoothing, rolling statistics, differencing.
+- ACF/PACF and Ljung–Box diagnostics; train/test splitting.
 - Stationarity testing (ADF), decomposition.
-- AR/ARIMA; GARCH via `arch` with a documented fallback if unavailable; Kalman scaffold.
+- AR/ARIMA/SARIMA and VAR; GARCH via `arch` with a documented fallback if unavailable; Kalman scaffold.
 - Forecast horizon and frequency validation.
 
 **Frontend slice**
@@ -1399,6 +1408,10 @@ Definition of a "viewable update": a stable URL that renders the new capability,
 | Mathematical engines work independently of Django views | Days 9–15, enforced by import guard |
 | All initial mathematical modules have automated tests | Continuous from Day 9; gate on Day 15 |
 | A sample financial dataset can be analyzed without changing the engines | Days 22–25 |
+
+Random variables, the discrete/continuous distribution catalog, sampling methods and
+expanded inference are covered by Days 13–14 and map to the existing probability and
+statistics acceptance items; the 17-item SRS checklist is unchanged.
 
 ---
 
